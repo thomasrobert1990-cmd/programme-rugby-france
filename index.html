@@ -240,7 +240,16 @@
         <div><span class="fl2">Quantit&#233;</span><input class="fi" type="number" id="i-qty" min="0" value="1"></div>
         <div><span class="fl2">&#201;tat</span><select class="fi" id="i-etat"><option value="">&#8212;</option><option>Excellent</option><option>Tr&#232;s bon</option><option>Bon</option><option>Moyen</option><option>Mauvais</option></select></div>
         <div><span class="fl2">Comp&#233;tition</span><input class="fi" id="i-type" list="complist" placeholder="Choisir ou taper..." autocomplete="off"><datalist id="complist"></datalist></div>
-        <div><span class="fl2">Cote</span><input class="fi" type="text" id="i-cote" placeholder="45 &#8364;"></div>
+        <div><span class="fl2">Prix d&#8217;achat (&#8364;)</span><input class="fi" type="text" id="i-cote" placeholder="45 &#8364;"></div>
+        <div class="full fval"><span class="fl2 fv-t">Cote march&#233;</span>
+          <div class="fv-g">
+            <div><label class="fl2" for="i-cm">Cote march&#233; (&#8364;)</label><input class="fi" type="text" inputmode="decimal" id="i-cm" placeholder="95"></div>
+            <div><label class="fl2" for="i-cms">Source</label><select class="fi" id="i-cms"><option value="">&#8212;</option><option>Mullock &#183; adjug&#233;</option><option>Estim&#233;e depuis Rugby Relics</option><option>Autre vente aux ench&#232;res</option><option>Saisie manuelle</option></select></div>
+            <div><label class="fl2" for="i-cmd">Mise &#224; jour</label><input class="fi" type="date" id="i-cmd"></div>
+          </div>
+          <input type="hidden" id="i-cmdet">
+          <div class="fv-n">Remplie par les imports (ventes Mullock, estimations). Tu peux la corriger &#224; la main.</div>
+        </div>
         <div class="full"><span class="fl2">Tourn&#233;e</span><select class="fi" id="i-tour"><option value="">&#8212; Aucune</option></select></div>
         <div class="full"><span class="fl2">Notes</span><textarea class="fi" id="i-notes" placeholder="D&#233;dicaces, provenance..."></textarea></div>
       </div>
