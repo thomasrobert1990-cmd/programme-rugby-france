@@ -448,3 +448,5 @@ textarea.fi{resize:vertical;min-height:64px}
   .vb-k,.vb-row,.fv-g{grid-template-columns:1fr}
   .vb-v{font-size:34px}
 }
+
+.ht .tl{color:var(--gris);font-style:italic}.ht tr.hl td{color:var(--gris)}

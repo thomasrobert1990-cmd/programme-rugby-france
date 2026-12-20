@@ -2167,14 +2167,15 @@ async function prixHist(id){
   h+='<div class="ht-w"><table class="ht"><thead><tr><th>Date</th><th>Source</th><th>Type</th><th class="r">Prix</th><th class="r">&#8776; &#8364;</th><th>Compt&#233; dans la cote</th></tr></thead><tbody>'
     +L.map(function(x){var cur=x.devise==='GBP'?'&#163;':(x.devise==='EUR'?'&#8364;':esc(x.devise));
       var src=esc(x.source)+(x.vente?' &#183; '+esc(x.vente):'');if(x.lien)src='<a href="'+esc(x.lien)+'" target="_blank" rel="noopener">'+src+'</a>';
-      return'<tr><td>'+(x.date_vente?_fmtD(x.date_vente):'<span class="mut">Date inconnue</span>')+'</td><td>'+src+'</td><td class="'+(x.type==='adjuge'?'ta':'td')+'">'+(x.type==='adjuge'?'Adjug&#233;':(x.type==='demande'?'Prix demand&#233;':'Mon achat'))+'</td>'
-        +'<td class="r">'+(+x.prix).toLocaleString('fr-FR')+'&#160;'+cur+'</td><td class="r">'+_eur(eur(x))+'</td><td>'+(x.type==='adjuge'?'Oui':'<span class="mut">Non (revendeur)</span>')+'</td></tr>';}).join('')
+      var lot=x.type==='lot',typ=x.type==='adjuge'?'Adjug&#233;':(x.type==='demande'?'Prix demand&#233;':(lot?'Prix de lot'+(x.nb_lot?' ('+x.nb_lot+' progr.)':''):'Mon achat'));
+      return'<tr'+(lot?' class="hl"':'')+'><td>'+(x.date_vente?_fmtD(x.date_vente):'<span class="mut">Date inconnue</span>')+'</td><td>'+src+'</td><td class="'+(x.type==='adjuge'?'ta':(lot?'tl':'td'))+'">'+typ+'</td>'
+        +'<td class="r">'+(+x.prix).toLocaleString('fr-FR')+'&#160;'+cur+'</td><td class="r">'+_eur(eur(x))+'</td><td>'+(x.type==='adjuge'?'Oui':'<span class="mut">'+(lot?'Non (prix du lot entier)':'Non (revendeur)')+'</span>')+'</td></tr>';}).join('')
     +'</tbody></table></div>'
-    +'<div class="hnote">Les prix sont ajout&#233;s par import (r&#233;sultats des ventes Mullock, relev&#233;s de sites). La cote march&#233; = m&#233;diane des prix adjug&#233;s &#215; 1,17 (&#163; &#8594; &#8364;), hors frais.</div>';
+    +'<div class="hnote">Les prix sont ajout&#233;s par import (r&#233;sultats des ventes Mullock, relev&#233;s de sites). La cote march&#233; = m&#233;diane des prix adjug&#233;s &#215; 1,17 (&#163; &#8594; &#8364;), hors frais. Un prix de lot est celui d&#8217;un lot de plusieurs programmes : il est montr&#233; pour info, sans compter dans la cote.</div>';
   el.innerHTML=h;
 }
 function _prixChart(L,eur,cm){
-  var pts=L.filter(function(x){return x.date_vente;}).map(function(x){return{t:new Date(x.date_vente).getTime(),v:eur(x),a:x.type==='adjuge',x:x};});
+  var pts=L.filter(function(x){return x.date_vente&&x.type!=='lot';}).map(function(x){return{t:new Date(x.date_vente).getTime(),v:eur(x),a:x.type==='adjuge',x:x};});
   if(!pts.length)return'';
   var W=640,H=260,l=52,r=20,tp=18,b=34,tmin=Math.min.apply(null,pts.map(function(p){return p.t;})),tmax=Math.max.apply(null,pts.map(function(p){return p.t;}));
   var y0=new Date(tmin).getFullYear(),y1=new Date(tmax).getFullYear()+1;tmin=new Date(y0,0,1).getTime();tmax=new Date(y1,0,1).getTime();
