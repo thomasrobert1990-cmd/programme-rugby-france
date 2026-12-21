@@ -591,7 +591,7 @@ function _valeurBox(data){
   h+='<div class="vb-row"><div class="vb-card"><h4>D&#8217;o&#249; vient la cote march&#233;</h4>'
     +'<div class="vb-bar"><i style="width:'+pc(nM)+';background:var(--vert)"></i><i style="width:'+pc(nE)+';background:#8FA6D9"></i></div>'
     +'<div class="vb-lg"><span><i style="background:var(--vert)"></i>Prix de vente r&#233;alis&#233;s (ench&#232;res, eBay, Delcampe)<b>'+nM+'</b></span>'
-    +'<span><i style="background:#8FA6D9"></i>Estim&#233;e depuis les revendeurs (Rugby Relics, Matheson)<b>'+nE+'</b></span>'
+    +'<span><i style="background:#8FA6D9"></i>Estim&#233;e depuis les revendeurs (Rugby Relics, Matheson, Love Rugby, Rugbyreplay, Sportspages)<b>'+nE+'</b></span>'
     +'<span><i style="background:var(--bord)"></i>Pas encore de cote march&#233;<b>'+nN+'</b></span></div>'
     +'<div class="vb-s" style="margin-top:10px">Manquants cot&#233;s : <b>'+miss.length+'</b> pour <b>'+_eur(missVal)+'</b> au prix du march&#233;</div>'
     +'<button class="btn-o" style="margin-top:10px" onclick="toggleMarket()">&#128269; Prix du march&#233;</button></div>'
@@ -2171,7 +2171,7 @@ async function prixHist(id){
       return'<tr'+(lot?' class="hl"':'')+'><td>'+(x.date_vente?_fmtD(x.date_vente):'<span class="mut">Date inconnue</span>')+'</td><td>'+src+'</td><td class="'+(x.type==='adjuge'?'ta':(lot?'tl':'td'))+'">'+typ+'</td>'
         +'<td class="r">'+(+x.prix).toLocaleString('fr-FR')+'&#160;'+cur+'</td><td class="r">'+_eur(eur(x))+'</td><td>'+(x.type==='adjuge'?'Oui':'<span class="mut">'+(lot?'Non (prix du lot entier)':'Non (revendeur)')+'</span>')+'</td></tr>';}).join('')
     +'</tbody></table></div>'
-    +'<div class="hnote">Les prix sont ajout&#233;s par import (ventes Mullock, Sportsmem, eBay et Delcampe, relev&#233;s Rugby Relics, Matheson et eBay). La cote march&#233; = m&#233;diane des prix adjug&#233;s en euros, hors frais ; sans vente aux ench&#232;res, elle est estim&#233;e depuis les prix des revendeurs ramen&#233;s au niveau des ench&#232;res. Un prix de lot est celui d&#8217;un lot de plusieurs programmes : il est montr&#233; pour info, sans compter dans la cote.</div>';
+    +'<div class="hnote">Les prix sont ajout&#233;s par import (ventes Mullock, Sportsmem, eBay et Delcampe, relev&#233;s Rugby Relics, Matheson, Love Rugby, Rugbyreplay, Sportspages et eBay). La cote march&#233; = m&#233;diane des prix adjug&#233;s en euros, hors frais ; sans vente aux ench&#232;res, elle est estim&#233;e depuis les prix des revendeurs ramen&#233;s au niveau des ench&#232;res. Un prix de lot est celui d&#8217;un lot de plusieurs programmes : il est montr&#233; pour info, sans compter dans la cote.</div>';
   el.innerHTML=h;
 }
 function _prixChart(L,eur,cm){
