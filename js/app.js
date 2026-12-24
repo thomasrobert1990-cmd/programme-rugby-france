@@ -182,7 +182,7 @@ async function loadAll(){
   allData=rows;_cacheSave(rows);
   await loadTournees();
   _refreshAll();
-  setTimeout(function(){if(typeof qcBadge==='function')qcBadge();},300);
+  setTimeout(function(){if(typeof qcBadge==='function')qcBadge();_bkLoad();},300);
 }
 
 // Tournées de l'équipe de France (table « tournees », reliée par programmes.tournee_id)
@@ -456,7 +456,7 @@ function openModal(id,list){
   _modalIdx = _modalList.findIndex(function(m){return m.id===id;});
   updateModalNav();
   if(id===null){
-    document.getElementById('m-t').textContent='Nouveau programme';
+    document.getElementById('m-t').textContent=_isClubView()?'Nouvelle finale':'Nouveau programme';
     document.getElementById('m-s').textContent='';
     document.getElementById('btn-del').style.display='none';
     clearForm();
@@ -488,6 +488,7 @@ function fillForm(m){
   document.getElementById('i-qty').value=m.quantite||0;document.getElementById('i-notes').value=m.notes||'';
   var it=document.getElementById('i-tour');if(it)it.value=m.tournee_id?String(m.tournee_id):'';
   iC=m.image_couverture||'';iF=m.image_feuille||'';setImg('c',iC);setImg('f',iF);
+  _formBase=readForm();
 }
 function setImg(t,src){
   var pv=document.getElementById('prev-'+t),ph=document.getElementById('ph-'+t);
@@ -525,41 +526,50 @@ function updateModalNav(){
 }
 function closeOv(e){if(e.target===document.getElementById('ov'))closeModal();}
 
+// Lecture du formulaire. À l'ouverture d'une fiche on en garde une copie (_formBase) :
+// à l'enregistrement, seuls les champs réellement changés partent dans la base,
+// pour ne jamais écraser une cote ou un scan importé entre-temps.
+var _formBase=null;
+function readForm(){
+  var g=function(id){return document.getElementById(id).value;};
+  var date=g('i-date').trim(),dom=g('i-dom').trim(),ext=g('i-ext').trim(),p=date.split('/'),itv=g('i-tour');
+  return {date:date,year:p.length===3?p[2]:'',match:ext?dom+' – '+ext:dom,domicile:dom,exterieur:ext,
+    lieu:g('i-lieu').trim(),programme:g('i-prog')==='1',sans_programme:g('i-prog')==='2',
+    score:g('i-score').trim(),etat:g('i-etat'),type_match:g('i-type'),
+    cote:g('i-cote').trim(),quantite:+g('i-qty')||0,
+    cote_marche:(function(v){v=parseFloat(String(v).replace(',','.').replace(/[^0-9.]/g,''));return isNaN(v)?null:v;})(g('i-cm')),
+    cote_source:g('i-cms')||null,cote_date:g('i-cmd')||null,cote_detail:g('i-cmdet').trim()||null,
+    notes:g('i-notes').trim(),image_couverture:iC,image_feuille:iF,
+    tournee_id:itv?+itv:null};
+}
+function formChanges(base,cur){
+  var ch={};Object.keys(cur).forEach(function(k){if(cur[k]!==base[k])ch[k]=cur[k];});return ch;
+}
 async function saveRec(){
   if(!(await needAuth()))return;
-  var date=document.getElementById('i-date').value.trim(),dom=document.getElementById('i-dom').value.trim();
-  if(!date||!dom){alert('Date et équipe domicile obligatoires.');return;}
-  var ext=document.getElementById('i-ext').value.trim(),p=date.split('/'),year=p.length===3?p[2]:'';
-  var match=ext?dom+' – '+ext:dom;
-  var rec={date:date,year:year,match:match,domicile:dom,exterieur:ext,
-    lieu:document.getElementById('i-lieu').value.trim(),programme:document.getElementById('i-prog').value==='1',
-    sans_programme:document.getElementById('i-prog').value==='2',
-    score:document.getElementById('i-score').value.trim(),etat:document.getElementById('i-etat').value,
-    type_match:document.getElementById('i-type').value,
-    cote:document.getElementById('i-cote').value.trim(),quantite:+document.getElementById('i-qty').value||0,
-    cote_marche:(function(v){v=parseFloat(String(v).replace(',','.').replace(/[^0-9.]/g,''));return isNaN(v)?null:v;})(document.getElementById('i-cm').value),
-    cote_source:document.getElementById('i-cms').value||null,cote_date:document.getElementById('i-cmd').value||null,cote_detail:document.getElementById('i-cmdet').value.trim()||null,
-    notes:document.getElementById('i-notes').value.trim(),image_couverture:iC,image_feuille:iF};
-  var itv=(document.getElementById('i-tour')||{}).value;rec.tournee_id=itv?+itv:null;
-  var sbtn=document.querySelector('#ov .mact .btn');if(sbtn){sbtn.disabled=true;sbtn.style.opacity=.6;}
+  var id=editId,cur=readForm();
+  if(!cur.date||!cur.domicile){alert('Date et équipe domicile obligatoires.');return;}
+  var ch=id===null?cur:formChanges(_formBase||{},cur);
+  if(id!==null&&!Object.keys(ch).length){closeModal();toast('Aucune modification');return;}
+  var sbtn=document.querySelector('#ov .mact .btn[onclick="saveRec()"]');if(sbtn){sbtn.disabled=true;sbtn.style.opacity=.6;}
   try{
-    var rid=editId===null?(allData.length?Math.max.apply(null,allData.map(function(m){return m.id;}))+1:1):editId;
-    if(/^data:/.test(iC)||/^data:/.test(iF))toast('&#11014; Envoi de la photo&#8230;');
-    rec.image_couverture=await storeImage(iC,rid,'couv');
-    rec.image_feuille=await storeImage(iF,rid,'fdm');
-    if(editId===null){
-      if(_isClubView())rec.categorie='club';
-      rec.id=rid;var r=await sb.from('programmes').insert(rec);
-      if(r.error)throw r.error;allData.push(rec);
-    }else{
-      rec.id=editId;var r=await sb.from('programmes').update(rec).eq('id',editId);
-      if(r.error)throw r.error;
-      // fusion : garde favori, catégorie, etc. (sinon une finale éditée « disparaissait » de l'onglet Clubs)
-      var idx=allData.findIndex(function(m){return m.id===editId;});if(idx>=0)allData[idx]=Object.assign({},allData[idx],rec);
-    }
+    var rid=id===null?(allData.length?Math.max.apply(null,allData.map(function(m){return m.id;}))+1:1):id;
+    if(/^data:/.test(ch.image_couverture||'')||/^data:/.test(ch.image_feuille||''))toast('&#11014; Envoi de la photo&#8230;');
+    if('image_couverture' in ch)ch.image_couverture=await storeImage(ch.image_couverture,rid,'couv');
+    if('image_feuille' in ch)ch.image_feuille=await storeImage(ch.image_feuille,rid,'fdm');
+    var r;
+    if(id===null){
+      if(_isClubView())ch.categorie='club';
+      ch.id=rid;r=await sb.from('programmes').insert(ch).select();
+    }else r=await sb.from('programmes').update(ch).eq('id',id).select();
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length)throw new Error('rien n’a été enregistré (fiche introuvable ou session expirée)');
+    // La base renvoie la fiche complète et à jour : on affiche celle-là
+    var idx=allData.findIndex(function(m){return m.id===rid;});
+    if(idx>=0)allData[idx]=Object.assign({},allData[idx],r.data[0]);else allData.push(r.data[0]);
     _cacheSave(allData);
     updateStats();applyF();if(_isClubView())applyClubF();_rerenderCur();closeModal();toast('&#10003; Sauvegard&#233;&#160;!');
-  }catch(e){toast('&#10060; '+e.message);}
+  }catch(e){toast('&#10060; '+esc(e.message));}
   finally{if(sbtn){sbtn.disabled=false;sbtn.style.opacity='';}}
 }
 async function deleteRec(){
@@ -1006,7 +1016,7 @@ async function impUpload(){
     var r=todo[i];
     var field=r.t==='couv'?'image_couverture':'image_feuille';
     var ext=r.f.name.split('.').pop().toLowerCase();
-    var path='match_'+r.m.id+'_'+r.t+'.'+ext;
+    var path='match_'+r.m.id+'_'+r.t+'_'+Date.now()+'.'+ext;
     try{
       // Scan allégé seulement s'il est très grand (> 2600 px) : même définition que les scans actuels, qualité JPEG 0,9 (aucune perte visible)
       var body=r.f.file;
@@ -1016,7 +1026,7 @@ async function impUpload(){
       if(up.error)throw up.error;
       var pu=sb.storage.from('programmes').getPublicUrl(path);
       var url=pu.data.publicUrl;
-      var upd={};upd[field]=url;if(r.t==='couv')upd.programme=true;
+      var upd={};upd[field]=url; // un scan n'implique pas la possession : le statut n'est pas touché
       var ur=await sb.from('programmes').update(upd).eq('id',r.m.id);
       if(ur.error)throw ur.error;
       var idx=allData.findIndex(function(m){return m.id===r.m.id;});
@@ -1028,7 +1038,7 @@ async function impUpload(){
     document.getElementById('imp-gt').textContent='sur '+tot+(errs?' ('+errs+' erreurs)':'');
     if(errLog.length)document.getElementById('imp-gerr').textContent=errLog.join('\n');
   }
-  document.getElementById('imp-s3t').textContent='Upload termin&#233;';
+  document.getElementById('imp-s3t').textContent='Upload terminé';
   document.getElementById('imp-gp').style.display='none';
   document.getElementById('imp-gd').style.display='block';
   var nC=impRes.filter(function(r){return r.t==='couv'&&r.s!=='er';}).length;
@@ -1521,9 +1531,12 @@ function applyClubF(){
   var y1=+(document.getElementById('cf-y1')||{}).value||1800;
   var y2=+(document.getElementById('cf-y2')||{}).value||2100;
   var srt=(document.getElementById('csrt')||{}).value||'da';
+  var e=(document.getElementById('cf-e')||{}).value||'',l=nm(((document.getElementById('cf-l')||{}).value||'').trim());
   var base=allData.filter(function(m){
     if(m.categorie!=='club')return false;
     if(ct&&m.domicile!==ct&&m.exterieur!==ct)return false;
+    if(e&&m.etat!==e)return false;
+    if(l&&nm(m.lieu||'').indexOf(l)<0)return false;
     var yr=+m.year||0;if(yr<y1||yr>y2)return false;
     if(s){var h=nm((m.match||'')+' '+(m.date||'')+' '+(m.lieu||'')+' '+(m.notes||''));if(h.indexOf(s)<0)return false;}
     return true;
@@ -1538,6 +1551,8 @@ function applyClubF(){
   if(v('cf-s'))ch.push(['\u00ab '+v('cf-s')+' \u00bb',_clrVal('cf-s',applyClubF)]);
   if(ct)ch.push([ct,_clrVal('cf-t',applyClubF)]);
   if(v('cf-y1')||v('cf-y2'))ch.push([(v('cf-y1')||'\u2026')+' \u2192 '+(v('cf-y2')||'\u2026'),function(){document.getElementById('cf-y1').value='';document.getElementById('cf-y2').value='';applyClubF();}]);
+  if(e)ch.push(['\u00c9tat : '+e,_clrVal('cf-e',applyClubF)]);
+  if(l)ch.push(['Lieu : '+v('cf-l'),_clrVal('cf-l',applyClubF)]);
   _actBar('cf-act',ch,clubFiltered,'resetClubF');
   renderClub();
 }
@@ -1599,14 +1614,14 @@ function renderClubList(){
 function goClubP(p){var tot=Math.ceil(clubFiltered.length/clubPerPage);if(p<1||p>tot)return;clubPage=p;renderClub();window.scrollTo(0,0);}
 
 function resetClubF(){
-  ['cf-s','cf-y1','cf-y2'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  ['cf-s','cf-y1','cf-y2','cf-l','cf-e'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
   var ct=document.getElementById('cf-t');if(ct)ct.value='';
   setClubProg('all');
 }
 
 // Bind club filters
 document.addEventListener('DOMContentLoaded', function(){
-  ['cf-s','cf-y1','cf-y2'].forEach(function(id){
+  ['cf-s','cf-y1','cf-y2','cf-l'].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.addEventListener('input',debounce(function(){clubPage=1;applyClubF();},150));
   });
@@ -1950,6 +1965,8 @@ function qcSetOk(key){var o=qcOk();o[key]=1;try{localStorage.setItem('rugby_qc_o
 function qcKey(s){return nm(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();}
 function qcPast(m){var p=String(m.date||'').split('/');if(p.length!==3)return true;return new Date(+p[2],+p[1]-1,+p[0])<new Date();}
 
+// Scans repérés le 24/12/2026 avec un filigrane de vendeur (Mullock, Rugby Relics, Love Rugby, Delcampe)
+var PHOTOS_VENDEURS=["match_9_couv_1797875987919.jpg", "match_19_couv_1797875989186.jpg", "match_36_couv_1797875989710.jpg", "match_40_couv_1797862216958.jpg", "match_52_couv_1797869141063.jpg", "match_55_couv_1797862217584.jpg", "match_56_couv.jpg", "match_63_couv_1797862218392.jpg", "match_71_couv.jpg", "match_76_couv.jpg", "match_86_couv.jpg", "match_100_couv_1797795924374.jpg", "match_102_couv.jpg", "match_117_couv.jpg", "match_121_couv.jpg", "match_128_couv.jpg", "match_130_couv.jpg", "match_131_couv.jpg", "match_133_couv.jpg", "match_140_couv.jpg", "match_148_couv.jpg", "match_156_couv.jpg", "match_166_couv.jpg", "match_171_couv.jpg", "match_181_couv.jpg", "match_183_couv.jpg", "match_185_couv_1797862210508.jpg", "match_210_couv_1797862215798.jpg", "match_221_couv.jpg", "match_225_couv.jpg", "match_237_couv.jpg", "match_238_couv.jpg", "match_244_couv.jpeg", "match_254_couv.jpeg", "match_257_couv.jpg", "match_258_couv_1797795925329.jpg", "match_289_couv.jpeg", "match_323_couv.jpeg", "match_325_couv_1797875990235.jpg", "match_343_couv_1797862212235.jpg", "match_368_couv_1797862216271.jpg", "match_377_couv.jpeg", "match_379_couv.jpeg", "match_443_couv_1797862218727.jpg", "match_459_couv.jpeg", "match_467_couv.jpeg", "match_468_couv.jpeg", "match_469_couv.jpeg", "match_471_couv.jpeg", "match_492_couv.jpeg", "match_502_couv_1797875990988.jpg", "match_503_couv.jpeg", "match_505_couv_1797862208949.jpg", "match_510_couv.jpeg", "match_544_couv.jpeg", "match_545_couv.jpeg", "match_555_couv_1797862210882.jpg", "match_556_couv_1797862212626.jpg", "match_559_couv.jpeg", "match_578_couv.jpeg", "match_585_couv.jpeg", "match_608_couv.jpeg", "match_624_couv.jpeg", "match_674_couv.jpeg", "match_684_couv.jpeg", "match_694_couv.jpeg", "match_704_couv.jpeg", "match_792_couv_1797862219375.jpg", "match_805_couv_1797862216630.jpg", "match_1104_couv_1797867731428.jpg", "match_1105_couv_1797867730965.jpg", "match_1130_couv_1797867730692.jpg", "match_1149_couv_1797869143806.jpg"];
 function qcRun(){
   var G=[],ok=qcOk();
   var add=function(id,title,help,items,fix){items=items.filter(function(x){return !ok[id+':'+x.m.id];});if(items.length)G.push({id:id,title:title,help:help,items:items,fix:fix});};
@@ -1979,6 +1996,9 @@ function qcRun(){
   // 8. Possédé sans scan
   add('noscan','Possédé sans scan de couverture','À scanner pour compléter la collection.',
     allData.filter(function(m){return m.programme&&!(m.image_couverture||'').trim();}).map(function(m){return {m:m,txt:'Pas de couverture'};}),false);
+  // 8 ter. Possédé, mais la couverture est la photo d'un vendeur (filigrane) : à remplacer par ton scan
+  add('vendeur','Photo de vendeur à remplacer par ton scan','Couverture avec le filigrane d’un vendeur (Mullock, Rugby Relics…) alors que tu as le programme. La ligne disparaît dès que tu mets ton scan.',
+    allData.filter(function(m){return m.programme&&PHOTOS_VENDEURS.indexOf(String(m.image_couverture||'').split('?')[0].split('/').pop())>=0;}).map(function(m){return {m:m,txt:'Couverture filigranée'};}),false);
   // 8 bis. Possédé sans cote
   add('nocote','Possédé sans cote','Programme dans ta collection mais sans valeur estimée. Ouvre la fiche pour ajouter la cote.',
     allData.filter(function(m){return m.programme&&!_coteN(m);}).map(function(m){return {m:m,txt:'Pas de cote'};}),false);
@@ -2060,12 +2080,21 @@ function shareLink(){
 
 /* ===== SAUVEGARDE COMPLETE ===== */
 function _bkLast(){try{return +localStorage.getItem('rugby_last_backup')||0;}catch(e){return 0;}}
+// Copie automatique du dimanche : elle dépose sa date dans le stockage (etat/sauvegarde.json) une fois terminée.
+// Le bouton ne passe en alerte que si AUCUNE copie (automatique ou manuelle) n'a moins de 9 jours.
+var _bkAuto=null;
+async function _bkLoad(){
+  try{var r=await fetch(sb.storage.from('programmes').getPublicUrl('etat/sauvegarde.json').data.publicUrl+'?t='+Date.now());
+    if(r.ok)_bkAuto=await r.json();}catch(e){}
+  _bkMark();
+}
 function _bkMark(){
-  var last=_bkLast(),due=!last||(Date.now()-last)>7*864e5;
-  document.querySelectorAll('.bk-btn').forEach(function(b){
-    b.classList.toggle('due',due);
-    b.title=last?('Dernière sauvegarde : '+new Date(last).toLocaleDateString('fr-FR')):'Aucune sauvegarde sur cet appareil';
-  });
+  var man=_bkLast(),auto=_bkAuto&&Date.parse(_bkAuto.date)||0,last=Math.max(man,auto);
+  var due=!last||(Date.now()-last)>9*864e5,fd=function(t){return new Date(t).toLocaleDateString('fr-FR');};
+  var ta=auto?'Copie automatique : '+fd(auto)+' ('+_bkAuto.programmes+' programmes, '+_bkAuto.scans+' scans'+(_bkAuto.erreurs?', '+_bkAuto.erreurs+' erreur(s)':'')+')':'Copie automatique : date inconnue';
+  var tm=man?'Copie sur ce Mac : '+fd(man):'Copie sur ce Mac : aucune';
+  document.querySelectorAll('.bk-btn').forEach(function(b){b.classList.toggle('due',due);b.title=ta+' — '+tm;});
+  var el=document.getElementById('bk-info');if(el)el.innerHTML=esc(ta)+'<br>'+esc(tm);
 }
 async function backupAll(){
   toast('&#128190; Sauvegarde en cours...');
@@ -2104,7 +2133,6 @@ async function backupAll(){
   _bkMark();
   toast('&#128190; Sauvegarde téléchargée : '+rows.length+' programmes (JSON + Excel)');
 }
-setTimeout(_bkMark,500);
 
 /* ===== FICHE VITRINE ===== */
 function _status(m){

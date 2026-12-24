@@ -65,6 +65,7 @@
       <summary class="hbtn solid bk-btn" title="Sauvegarde et donn&#233;es"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z M7 3v4h6V3 M7 17v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="txt">Sauvegarde</span> <span class="qc-n"></span></summary>
       <div class="menu-pop">
         <button class="bk-btn" onclick="menuGo(this,backupAll)">Sauvegarde compl&#232;te (JSON + Excel)</button>
+        <div class="bk-info" id="bk-info"></div>
         <button onclick="menuGo(this,function(){openImport(_isClubView()?'club':undefined);})">Importer des scans</button>
         <button onclick="menuGo(this,openQC)" title="Anomalies et incoh&#233;rences dans la base">Contr&#244;le qualit&#233; <span class="qc-n"></span></button>
         <hr>
@@ -176,6 +177,8 @@
       <button class="pb" id="cpb-scan" onclick="setClubProg('scan')">Scann&#233;es <span class="nb" id="cpn-scan"></span></button>
       <button class="pb" id="cpb-fav" onclick="setClubProg('fav')">Favoris <span class="nb" id="cpn-fav"></span></button>
     </div></div>
+    <div class="fg"><span class="fl">&#201;tat</span><select id="cf-e" onchange="clubPage=1;applyClubF()"><option value="">Tous</option><option>Excellent</option><option>Tr&#232;s bon</option><option>Bon</option><option>Moyen</option><option>Mauvais</option></select></div>
+    <div class="fg"><span class="fl">Lieu</span><input type="text" id="cf-l" placeholder="Parc des Princes, Toulouse..."></div>
     <button class="btn-reset" onclick="resetClubF()">Tout effacer</button>
   </aside>
   <main class="main">
@@ -203,6 +206,7 @@
           <option value="96">96</option>
           <option value="9999">Tout</option>
         </select>
+        <button class="btn" onclick="openModal(null)">+ Ajouter</button>
       </div>
     </div>
     <div class="f-act" id="cf-act"></div>

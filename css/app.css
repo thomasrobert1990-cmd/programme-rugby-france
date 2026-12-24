@@ -469,3 +469,6 @@ body.locked #gate{display:flex;min-height:100vh;align-items:center;justify-conte
 .auth-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:360px}
 .auth-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
 .auth-box p{margin-bottom:14px}
+
+/* Déc. 2026 : état des sauvegardes */
+.bk-info{padding:4px 12px 8px;font-size:12px;line-height:1.5;color:var(--gris);max-width:290px}
