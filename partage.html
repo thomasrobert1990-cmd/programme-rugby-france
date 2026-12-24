@@ -91,7 +91,7 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
   th.g,td.g,th.s,td.s{display:none}.sm{display:block;margin-top:4px}td.m small{display:block}
   td,th{padding:10px 8px}
   .in{padding-left:14px;padding-right:14px}
-  .tabs{gap:6px}.tab{padding:10px;font-size:13px;line-height:1.25}.tab b{font-size:26px}
+  .tabs{gap:6px;display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px;font-size:13px;line-height:1.25}.tab b{font-size:26px}
   th.i,td.i{width:54px;padding-right:0}td.d{white-space:normal}
   td.x{white-space:normal;width:92px}.pk{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:13px;line-height:1.2}.pop{width:calc(100vw - 28px)}.bar span{flex-basis:100%}body.hasbar{padding-bottom:130px}
 }
@@ -114,7 +114,7 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
   <div class="ct" id="ct"></div>
 </div></header>
 <main class="in">
-  <div class="tabs"><button class="tab" id="t-w" onclick="setTab('w')"><b id="n-w">&#8230;</b><span></span></button><button class="tab" id="t-d" onclick="setTab('d')"><b id="n-d">&#8230;</b><span></span></button><button class="tab" id="t-a" onclick="setTab('a')"><b id="n-a">&#8230;</b><span></span></button></div>
+  <div class="tabs" id="tabs" role="group"><button class="tab" id="t-w" onclick="setTab('w')"><b id="n-w">&#8230;</b><span></span></button><button class="tab" id="t-p" onclick="setTab('p')"><b id="n-p">&#8230;</b><span></span></button><button class="tab" id="t-d" onclick="setTab('d')"><b id="n-d">&#8230;</b><span></span></button><button class="tab" id="t-a" onclick="setTab('a')"><b id="n-a">&#8230;</b><span></span></button></div>
   <div class="fl">
     <select class="c" id="scope" onchange="TEAMS={};fillAdv();render()"><option value="france"></option><option value="club"></option><option value=""></option></select>
     <input class="s" type="search" id="q" oninput="onSearch()">
@@ -136,13 +136,13 @@ var CONTACT={nom:'Thomas',mail:['thomas.robert.1990','gmail.com']};
 var MAIL=CONTACT.mail.join('@');
 var T={
 en:{title:'French rugby programmes: wants list and duplicates',h1:'French rugby programmes',sub:'I collect match programmes of the French national team and French Championship finals. Here are the ones I am looking for and the duplicates I can part with.',
- write:'Email '+CONTACT.nom,w:'Wanted',d:'Duplicates available',a:'All matches listed',tous:'France and clubs',st:'Status',S:{recherche:'Wanted',possede:'In my collection',double:'Duplicate available'},fin:'French Championship final',mt:'Your match is not here?',mp:'My list is not complete. If you have a programme that is not listed, it may well interest me.',ms:'Tell me about it',sm:'A programme not in your list: ',bm:'I have a programme that is not in your list:\n',france:'France matches',club:'French club finals',q:'Search team, venue, year',opp:'All opponents',team:'All teams',dec:'All years',
+ write:'Email '+CONTACT.nom,w:'Wanted',d:'Duplicates available',p:'In my collection',a:'All statuses',tous:'France and clubs',st:'Status',S:{recherche:'Wanted',possede:'In my collection',double:'Duplicate available'},fin:'French Championship final',mt:'Your match is not here?',mp:'My list is not complete. If you have a programme that is not listed, it may well interest me.',ms:'Tell me about it',sm:'A programme not in your list: ',bm:'I have a programme that is not in your list:\n',france:'France matches',club:'French club finals',q:'Search team, venue, year',opp:'All opponents',team:'All teams',dec:'All years',
  date:'Date',match:'Match',comp:'Competition',lieu:'Venue',have:'I have it',want:'I’m interested',tq:'Find a team',clr:'Clear',ok:'Show results',nt:function(n){return n+' teams';},send:'Email '+CONTACT.nom+' this selection',bar:function(h,w){return[h?h+' I have':'',w?w+' I’m interested in':''].filter(Boolean).join(', ');},ss:'Your French rugby programmes: my selection',more:'(and more: full list to follow)',sbw:'I have these programmes from your wants list:\n',sbd:'I am interested in these duplicates:\n',print:'Print / PDF',nd:'Undated',cover:'Enlarge cover',
  none:'No match found in my list.',vide:'No programme matches these filters.',voir:'Search the whole list',hors:function(n){return n+(n>1?' matches are':' match is')+' hidden by your filters.';},err:'The list cannot be loaded right now. Please try again later or email me.',maj:'This list is always up to date. Shown on ',
  n:function(n,t){return n+' programme'+(n===1?'':'s')+(t==='w'?' wanted':t==='d'?' available':'');},
  subj:'Rugby programmes',hi:'Hello '+CONTACT.nom+',\n\n'},
 fr:{title:'Programmes de rugby : recherches et doubles',h1:'Programmes de rugby',sub:'Je collectionne les programmes de match de l’équipe de France et des finales du Championnat de France. Voici ceux que je recherche et les doubles que je peux céder.',
- write:'Écrire à '+CONTACT.nom,w:'Recherchés',d:'Doubles disponibles',a:'Tous les matchs répertoriés',tous:'XV de France et clubs',st:'Statut',S:{recherche:'Recherché',possede:'Dans ma collection',double:'Double disponible'},fin:'Finale du Championnat de France',mt:'Votre match n’y est pas ?',mp:'Ma liste n’est pas complète. Si vous avez un programme qui n’y figure pas, il peut très bien m’intéresser.',ms:'Me le signaler',sm:'Un programme absent de votre liste : ',bm:'J’ai un programme qui n’est pas dans votre liste :\n',france:'Matchs du XV de France',club:'Finales du Championnat',q:'Équipe, lieu, année',opp:'Tous les adversaires',team:'Toutes les équipes',dec:'Toutes les années',
+ write:'Écrire à '+CONTACT.nom,w:'Recherchés',d:'Doubles disponibles',p:'Dans ma collection',a:'Tous les statuts',tous:'XV de France et clubs',st:'Statut',S:{recherche:'Recherché',possede:'Dans ma collection',double:'Double disponible'},fin:'Finale du Championnat de France',mt:'Votre match n’y est pas ?',mp:'Ma liste n’est pas complète. Si vous avez un programme qui n’y figure pas, il peut très bien m’intéresser.',ms:'Me le signaler',sm:'Un programme absent de votre liste : ',bm:'J’ai un programme qui n’est pas dans votre liste :\n',france:'Matchs du XV de France',club:'Finales du Championnat',q:'Équipe, lieu, année',opp:'Tous les adversaires',team:'Toutes les équipes',dec:'Toutes les années',
  date:'Date',match:'Match',comp:'Compétition',lieu:'Lieu',have:'Je l’ai',want:'Il m’intéresse',tq:'Trouver une équipe',clr:'Effacer',ok:'Voir les résultats',nt:function(n){return n+' équipes';},send:'Envoyer la sélection à '+CONTACT.nom,bar:function(h,w){return[h?h+' que j’ai':'',w?w+' qui m’intéresse'+(w>1?'nt':''):''].filter(Boolean).join(', ');},ss:'Vos programmes de rugby : ma sélection',more:'(liste incomplète : la suite à venir)',sbw:'J’ai ces programmes de votre liste :\n',sbd:'Je suis intéressé par ces doubles :\n',print:'Imprimer / PDF',nd:'Sans date',cover:'Agrandir la couverture',
  none:'Aucun match trouvé dans ma liste.',vide:'Aucun programme pour ces filtres.',voir:'Chercher dans toute la liste',hors:function(n){return n+(n>1?' matchs sont masqués':' match est masqué')+' par vos filtres.';},err:'Impossible de charger la liste pour le moment. Réessayez plus tard ou écrivez-moi.',maj:'Liste toujours à jour. Affichée le ',
  n:function(n,t){var s=n>1?'s':'';return n+' programme'+s+(t==='w'?' recherché'+s:t==='d'?' disponible'+s:'');},
@@ -166,7 +166,9 @@ function dec(m){var y=+(String(m.date||'').split('/')[2]||m.year);return y?Math.
 function isFr(t){return nm(t).indexOf('france')===0;}
 function opps(m){return m.categorie==='club'?[m.domicile,m.exterieur]:(isFr(m.domicile)?[m.exterieur]:[m.domicile]);}
 function mailto(s,b){return'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b);}
-function inTab(m){return tab==='a'||m.statut===(tab==='w'?'recherche':'double');}
+// w = recherchés, p = dans ma collection (doubles compris), d = doubles, a = tous
+function isIn(m,k){return k==='a'||(k==='p'?m.statut!=='recherche':m.statut===(k==='w'?'recherche':'double'));}
+function inTab(m){return isIn(m,tab);}
 function comp(m){return m.categorie==='club'?T[lang].fin:tr(m.type_match);}
 // Dès qu'on commence une recherche, elle porte sur tous les matchs (recherchés, déjà possédés, doubles)
 var hadQ=false;
@@ -181,7 +183,7 @@ function texts(){
   $('scope').options[0].textContent=t.france;$('scope').options[1].textContent=t.club;$('scope').options[2].textContent=t.tous;
   $('scope').setAttribute('aria-label',t.comp);$('tq').placeholder=t.tq;$('tq').setAttribute('aria-label',t.tq);$('tc').textContent=$('bc').textContent=t.clr;$('tk').textContent=t.ok;$('bm').textContent=t.send;$('dec').setAttribute('aria-label',t.dec);
   ['en','fr'].forEach(function(l){$('l-'+l).classList.toggle('on',l===lang);$('l-'+l).setAttribute('aria-pressed',l===lang);});
-  $('t-w').lastChild.textContent=t.w;$('t-d').lastChild.textContent=t.d;$('t-a').lastChild.textContent=t.a;
+  $('t-w').lastChild.textContent=t.w;$('t-d').lastChild.textContent=t.d;$('t-a').lastChild.textContent=t.a;$('t-p').lastChild.textContent=t.p;$('tabs').setAttribute('aria-label',t.st);
 }
 var TEAMS={},OPTS=[],SEL={};
 function fillAdv(){
@@ -224,12 +226,10 @@ function bar(){
 }
 function render(){
   var t=T[lang];
-  ['w','d','a'].forEach(function(k){$('t-'+k).classList.toggle('on',k===tab);$('t-'+k).setAttribute('aria-pressed',k===tab);});
+  ['w','p','d','a'].forEach(function(k){$('t-'+k).classList.toggle('on',k===tab);$('t-'+k).setAttribute('aria-pressed',k===tab);});
   if(state==='load')return;
-  if(state==='err'){$('list').innerHTML='<div class="empty">'+esc(t.err)+'</div>';$('cnt').textContent='';$('n-w').textContent=$('n-d').textContent=$('n-a').textContent='–';return;}
-  // Compteurs des onglets : total, toutes catégories
-  $('n-w').textContent=all.filter(function(m){return m.statut==='recherche';}).length;$('n-d').textContent=all.filter(function(m){return m.statut==='double';}).length;$('n-a').textContent=all.length;
-  var qv=$('q').value.trim();
+  if(state==='err'){$('list').innerHTML='<div class="empty">'+esc(t.err)+'</div>';$('cnt').textContent='';['w','p','d','a'].forEach(function(k){$('n-'+k).textContent='–';});return;}
+    var qv=$('q').value.trim();
   $('miss').innerHTML='<p><b>'+esc(t.mt)+'</b>'+esc(t.mp)+'</p><a href="'+esc(mailto(t.sm+qv,t.hi+t.bm+qv+'\n\n'))+'">'+esc(t.ms)+'</a>';
   $('maj').textContent=t.maj+new Date().toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'long',year:'numeric'})+'.';
   var toks=key($('q').value).split(' ').filter(Boolean),any=Object.keys(TEAMS).length,d=$('dec').value;
@@ -238,11 +238,14 @@ function render(){
     var h=' '+key([m.match,m.lieu,m.date,m.year,dt(m),m.type_match,tr(m.match),tr(m.lieu),comp(m)].join(' '));
     return toks.every(function(k){return h.indexOf(' '+k)>=0;});
   };
-  var rows=all.filter(function(m){
-    if(!inScope(m)||!inTab(m)||(d!==''&&dec(m)!==+d))return false;
+  var base=all.filter(function(m){
+    if(!inScope(m)||(d!==''&&dec(m)!==+d))return false;
     if(any&&!opps(m).some(function(o){return TEAMS[key(o)];}))return false;
     return hit(m);
-  }).sort(function(x,y){var p=dk(x),q=dk(y);return p<q?-1:p>q?1:x.id-y.id;});
+  });
+  // Chaque bloc indique ce que donnent la recherche et les filtres en cours pour ce statut
+  ['w','p','d','a'].forEach(function(k){$('n-'+k).textContent=base.filter(function(m){return isIn(m,k);}).length;});
+  var rows=base.filter(inTab).sort(function(x,y){var p=dk(x),q=dk(y);return p<q?-1:p>q?1:x.id-y.id;});
   $('cnt').textContent=t.n(rows.length,tab);$('po').textContent=$('scope').selectedOptions[0].textContent+' –';
   bar();
   if(!rows.length){
@@ -250,7 +253,7 @@ function render(){
     var hors=toks.length?all.filter(hit).length:0;
     $('list').innerHTML='<div class="empty">'+(hors?esc(t.hors(hors))+'<br><button type="button" class="ra" onclick="resetF()">'+esc(t.voir)+'</button>':esc(toks.length?t.none:t.vide))+'</div>';return;
   }
-  var dbl=tab==='d',tous=tab==='a',vis=dbl||tous,nc=5+(tous?1:0)+(vis?1:0),last=null;
+  var dbl=tab==='d',tous=tab==='a'||tab==='p',vis=dbl||tous,nc=5+(tous?1:0)+(vis?1:0),last=null;
   var h='<table><thead><tr>'+(vis?'<th class="i"></th>':'')+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
   rows.forEach(function(m){
     var g=dec(m),ma=tr(m.match),li=tr(m.lieu),co=comp(m),on=!!SEL[m.id],bdg='<span class="st '+esc(m.statut)+'">'+esc(t.S[m.statut])+'</span>',dd=m.statut==='double';
