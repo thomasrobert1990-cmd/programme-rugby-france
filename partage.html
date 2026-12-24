@@ -34,8 +34,29 @@ main.in{padding-top:20px;padding-bottom:48px}
 .tab b{display:block;font-family:var(--titre);font-size:32px;line-height:1;color:var(--txt);font-weight:700}
 .tab.on{border-color:var(--bleu);box-shadow:inset 0 0 0 1px var(--bleu);color:var(--bleu)}
 .tab.on b{color:var(--bleu)}
-.fl{display:grid;grid-template-columns:auto 1.4fr 1fr 1fr;gap:8px}
+.fl{position:relative;display:grid;grid-template-columns:auto 1.4fr 1fr 1fr;gap:8px}
 .fl input,.fl select{width:100%;background:#fff;border:1px solid var(--bord2);border-radius:6px;padding:0 10px;height:44px;min-width:0}
+.ms{position:relative}
+#adv{width:100%;height:44px;background:#fff;border:1px solid var(--bord2);border-radius:6px;padding:0 28px 0 10px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+#adv::after{content:"";position:absolute;right:12px;top:17px;width:6px;height:6px;border:solid var(--gris);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#adv.on{border-color:var(--bleu);color:var(--bleu);font-weight:600}
+.pop{position:absolute;z-index:20;top:48px;left:0;width:max(100%,300px);background:#fff;border:1px solid var(--bord2);border-radius:8px;box-shadow:0 10px 30px rgba(15,27,51,.18);padding:10px}
+.pop[hidden]{display:none}
+#tl{max-height:300px;overflow:auto;margin:8px 0}
+#tl label,.pk{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px;cursor:pointer}
+#tl label:hover{background:var(--fond)}#tl span{flex:1}#tl i{font-style:normal;color:var(--gris);font-size:13px}
+input[type=checkbox]{width:20px!important;height:20px!important;flex-shrink:0;accent-color:var(--bleu);cursor:pointer}
+.pf{display:flex;justify-content:space-between;border-top:1px solid var(--bord);padding-top:10px}
+.pf button{border:0;background:none;color:var(--bleu);font-weight:600;height:40px;padding:0 12px;cursor:pointer}
+.pf .ok,.bar a{background:var(--bleu);color:#fff;border-radius:6px}
+.pk{justify-content:flex-end;color:var(--bleu);font-weight:600;font-size:14px;min-height:44px}
+tr.sel td{background:#EEF2FB}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--encre);color:#fff;padding:12px 0}
+.bar[hidden]{display:none}
+.bar .in{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}.bar span{flex:1;font-weight:600}
+.bar button{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;height:44px;padding:0 14px;cursor:pointer}
+.bar a{background:#fff;color:var(--encre);font-weight:600;text-decoration:none;padding:11px 16px}
+body.hasbar{padding-bottom:84px}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:var(--gris)}
 .meta button{background:#fff;border:1px solid var(--bord2);border-radius:6px;height:40px;padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bord)}
@@ -47,7 +68,6 @@ td.m{font-weight:600}
 td.m small{display:none;font-weight:400;color:var(--gris);font-size:13px}
 td.g{color:var(--gris);font-size:14px}
 td.x{text-align:right;white-space:nowrap}
-td.x a{color:var(--bleu);font-weight:600;font-size:14px;display:inline-block;padding:8px 0}
 .cv{border:0;background:none;padding:0;cursor:zoom-in;display:block}
 .cv img{width:46px;height:62px;object-fit:cover;border:1px solid var(--bord2);display:block}
 .st{display:inline-block;border-radius:4px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -56,6 +76,7 @@ td.x a{color:var(--bleu);font-weight:600;font-size:14px;display:inline-block;pad
 .miss p{max-width:60ch}.miss b{display:block}
 .miss a{background:var(--bleu);color:#fff;font-weight:600;text-decoration:none;border-radius:6px;padding:10px 16px}
 .sm{display:none}
+.ra{background:var(--bleu);color:#fff;border:0;border-radius:6px;font-weight:600;height:44px;padding:0 16px;margin-top:12px;cursor:pointer}
 .empty{padding:40px 20px;text-align:center;color:var(--gris);background:#fff;border:1px solid var(--bord)}
 .foot{color:var(--gris);font-size:13px;margin-top:16px}
 dialog{margin:auto;border:0;background:none;max-width:94vw;max-height:94vh}
@@ -70,13 +91,13 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
   td,th{padding:10px 8px}
   .in{padding-left:14px;padding-right:14px}
   .tabs{gap:6px}.tab{padding:10px;font-size:13px;line-height:1.25}.tab b{font-size:26px}
-  td.x{white-space:normal;max-width:92px}
+  td.x{white-space:normal;width:92px}.pk{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:13px;line-height:1.2}.pop{width:calc(100vw - 28px)}.bar span{flex-basis:100%}body.hasbar{padding-bottom:130px}
 }
 @media print{
   @page{margin:12mm}
   body{background:#fff;font-size:10pt}
   header{background:none;color:#000;border-top:0}.sub,.ct a.m{color:#000}
-  .lang,.tabs,.fl,.miss,.meta button,.ct a.b,td.x,th.x,.cv,th.i,td.i{display:none!important}
+  .bar,.lang,.tabs,.fl,.miss,.meta button,.ct a.b,td.x,th.x,.cv,th.i,td.i{display:none!important}
   .po{display:inline;font-weight:700}
   main.in{padding-top:0}table{border:0}td,th{padding:1.5px 6px;font-size:8.5pt!important}tr.dec td{font-size:12pt!important;padding:3px 6px;break-after:avoid}tr{break-inside:avoid}
   td.g,th.g,td.s,th.s{display:table-cell!important}.sm{display:none!important}td.m small{display:none!important}
@@ -93,9 +114,9 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
 <main class="in">
   <div class="tabs"><button class="tab" id="t-w" onclick="setTab('w')"><b id="n-w">&#8230;</b><span></span></button><button class="tab" id="t-d" onclick="setTab('d')"><b id="n-d">&#8230;</b><span></span></button><button class="tab" id="t-a" onclick="setTab('a')"><b id="n-a">&#8230;</b><span></span></button></div>
   <div class="fl">
-    <select class="c" id="scope" onchange="fillAdv();render()"><option value=""></option><option value="france"></option><option value="club"></option></select>
+    <select class="c" id="scope" onchange="TEAMS={};fillAdv();render()"><option value="france"></option><option value="club"></option><option value=""></option></select>
     <input class="s" type="search" id="q" oninput="onSearch()">
-    <select id="adv" onchange="render()"></select>
+    <div class="ms" id="ms"><button type="button" id="adv" aria-haspopup="true" aria-expanded="false" onclick="msOpen()"></button><div class="pop" id="pop" hidden><input type="search" id="tq" oninput="teamList()"><div id="tl"></div><div class="pf"><button type="button" id="tc" onclick="TEAMS={};teamLabel();teamList();render()"></button><button type="button" class="ok" id="tk" onclick="msClose(true)"></button></div></div></div>
     <select id="dec" onchange="render()"></select>
   </div>
   <div class="meta"><span><span class="po" id="po"></span> <span id="cnt" role="status"></span></span><button id="pr" onclick="window.print()"></button></div>
@@ -103,6 +124,7 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
   <div class="miss" id="miss"></div>
   <p class="foot" id="maj"></p>
 </main>
+<div class="bar" id="bar" hidden role="region"><div class="in"><span id="bn" role="status"></span><button type="button" id="bc" onclick="SEL={};render()"></button><a id="bm" href="#"></a></div></div>
 <dialog id="zoom" onclick="this.close()"><img id="zimg" alt=""></dialog>
 <script>
 // Page publique : ne lit que la vue « liste_publique » (tous les matchs, avec un statut : recherche, possede ou double).
@@ -113,16 +135,16 @@ var MAIL=CONTACT.mail.join('@');
 var T={
 en:{title:'French rugby programmes: wants list and duplicates',h1:'French rugby programmes',sub:'I collect match programmes of the French national team and French Championship finals. Here are the ones I am looking for and the duplicates I can part with.',
  write:'Email '+CONTACT.nom,w:'Wanted',d:'Duplicates available',a:'All matches listed',tous:'France and clubs',st:'Status',S:{recherche:'Wanted',possede:'In my collection',double:'Duplicate available'},fin:'French Championship final',mt:'Your match is not here?',mp:'My list is not complete. If you have a programme that is not listed, it may well interest me.',ms:'Tell me about it',sm:'A programme not in your list: ',bm:'I have a programme that is not in your list:\n',france:'France matches',club:'French club finals',q:'Search team, venue, year',opp:'All opponents',team:'All teams',dec:'All years',
- date:'Date',match:'Match',comp:'Competition',lieu:'Venue',have:'I have this one',want:'I’m interested',print:'Print / PDF',nd:'Undated',cover:'Enlarge cover',
- none:'No match found in my list.',err:'The list cannot be loaded right now. Please try again later or email me.',maj:'This list is always up to date. Shown on ',
+ date:'Date',match:'Match',comp:'Competition',lieu:'Venue',have:'I have it',want:'I’m interested',tq:'Find a team',clr:'Clear',ok:'Show results',nt:function(n){return n+' teams';},send:'Email '+CONTACT.nom+' this selection',bar:function(h,w){return[h?h+' I have':'',w?w+' I’m interested in':''].filter(Boolean).join(', ');},ss:'Your French rugby programmes: my selection',more:'(and more: full list to follow)',sbw:'I have these programmes from your wants list:\n',sbd:'I am interested in these duplicates:\n',print:'Print / PDF',nd:'Undated',cover:'Enlarge cover',
+ none:'No match found in my list.',vide:'No programme matches these filters.',voir:'Search the whole list',hors:function(n){return n+(n>1?' matches are':' match is')+' hidden by your filters.';},err:'The list cannot be loaded right now. Please try again later or email me.',maj:'This list is always up to date. Shown on ',
  n:function(n,t){return n+' programme'+(n===1?'':'s')+(t==='w'?' wanted':t==='d'?' available':'');},
- subj:'Rugby programmes',sw:'I have a programme you are looking for: ',sd:'Interested in your duplicate: ',hi:'Hello '+CONTACT.nom+',\n\n',bw:'I have this programme from your wants list:\n',bd:'I am interested in this duplicate:\n'},
+ subj:'Rugby programmes',hi:'Hello '+CONTACT.nom+',\n\n'},
 fr:{title:'Programmes de rugby : recherches et doubles',h1:'Programmes de rugby',sub:'Je collectionne les programmes de match de l’équipe de France et des finales du Championnat de France. Voici ceux que je recherche et les doubles que je peux céder.',
  write:'Écrire à '+CONTACT.nom,w:'Recherchés',d:'Doubles disponibles',a:'Tous les matchs répertoriés',tous:'XV de France et clubs',st:'Statut',S:{recherche:'Recherché',possede:'Dans ma collection',double:'Double disponible'},fin:'Finale du Championnat de France',mt:'Votre match n’y est pas ?',mp:'Ma liste n’est pas complète. Si vous avez un programme qui n’y figure pas, il peut très bien m’intéresser.',ms:'Me le signaler',sm:'Un programme absent de votre liste : ',bm:'J’ai un programme qui n’est pas dans votre liste :\n',france:'Matchs du XV de France',club:'Finales du Championnat',q:'Équipe, lieu, année',opp:'Tous les adversaires',team:'Toutes les équipes',dec:'Toutes les années',
- date:'Date',match:'Match',comp:'Compétition',lieu:'Lieu',have:'Je l’ai',want:'Il m’intéresse',print:'Imprimer / PDF',nd:'Sans date',cover:'Agrandir la couverture',
- none:'Aucun match trouvé dans ma liste.',err:'Impossible de charger la liste pour le moment. Réessayez plus tard ou écrivez-moi.',maj:'Liste toujours à jour. Affichée le ',
+ date:'Date',match:'Match',comp:'Compétition',lieu:'Lieu',have:'Je l’ai',want:'Il m’intéresse',tq:'Trouver une équipe',clr:'Effacer',ok:'Voir les résultats',nt:function(n){return n+' équipes';},send:'Envoyer la sélection à '+CONTACT.nom,bar:function(h,w){return[h?h+' que j’ai':'',w?w+' qui m’intéresse'+(w>1?'nt':''):''].filter(Boolean).join(', ');},ss:'Vos programmes de rugby : ma sélection',more:'(liste incomplète : la suite à venir)',sbw:'J’ai ces programmes de votre liste :\n',sbd:'Je suis intéressé par ces doubles :\n',print:'Imprimer / PDF',nd:'Sans date',cover:'Agrandir la couverture',
+ none:'Aucun match trouvé dans ma liste.',vide:'Aucun programme pour ces filtres.',voir:'Chercher dans toute la liste',hors:function(n){return n+(n>1?' matchs sont masqués':' match est masqué')+' par vos filtres.';},err:'Impossible de charger la liste pour le moment. Réessayez plus tard ou écrivez-moi.',maj:'Liste toujours à jour. Affichée le ',
  n:function(n,t){var s=n>1?'s':'';return n+' programme'+s+(t==='w'?' recherché'+s:t==='d'?' disponible'+s:'');},
- subj:'Programmes de rugby',sw:'J’ai un programme que vous recherchez : ',sd:'Intéressé par votre double : ',hi:'Bonjour '+CONTACT.nom+',\n\n',bw:'J’ai ce programme de votre liste :\n',bd:'Je suis intéressé par ce double :\n'}};
+ subj:'Programmes de rugby',hi:'Bonjour '+CONTACT.nom+',\n\n'}};
 // Noms propres français -> anglais (équipes, pays, compétitions). Un nom absent reste en français.
 var EN={"Tournoi des 5 Nations":"Five Nations","Tournoi des 6 Nations":"Six Nations","Coupe du Monde":"World Cup","Test match":"Test match","Tournée":"Tour match","Match amical":"Friendly","Coupe FIRA / Europe":"FIRA / European Cup","Championnat des Nations":"Nations Championship","Coupe Latine":"Latin Cup","Jeux Olympiques":"Olympic Games",
 "Namibie (Sud-Ouest africain)":"Namibia (South West Africa)","Sud-Ouest africain (Namibie)":"South West Africa (Namibia)","Union d'Afrique du Sud":"Union of South Africa","Afrique du Sud":"South Africa","Allemagne de l'Est":"East Germany","Allemagne de l'Ouest":"West Germany","Allemagne":"Germany","Reich allemand":"Germany","Angleterre":"England","Argentine":"Argentina","Australie-Méridionale":"South Australia","Australie-Occidentale":"Western Australia","Australie":"Australia","Belgique":"Belgium","Brésil":"Brazil","Chili":"Chile","Colombie-Britannique":"British Columbia","Cote d'Ivoire":"Ivory Coast","Écosse":"Scotland","États-Unis":"USA","Fidji":"Fiji","Pays de Galles":"Wales","Nouvelle-Galles du Sud":"New South Wales","Galles":"Wales","Géorgie":"Georgia","Irlande du Nord":"Northern Ireland","Irlande du Sud":"Ireland","Irlande":"Ireland","Italie":"Italy","Japon de l'Ouest":"West Japan","XV du Japon":"Japan XV","Japon":"Japan","Lions Britanniques":"British Lions","Namibie":"Namibia","Nouvelle-Zélande":"New Zealand","XV de Nouvelle-Zélande":"New Zealand XV","N Z Maori":"New Zealand Maori","Nord-Est du Cap":"North Eastern Cape","Polynésie française":"French Polynesia","Rhodésie":"Rhodesia","Roumanie Universitaire":"Romanian Universities","Roumanie":"Romania","Sud-Ouest africain":"South West Africa","Tasmanie":"Tasmania","Transvaal Nord-Ouest":"North Western Transvaal","Transvaal Nord":"Northern Transvaal","Transvaal Ouest":"Western Transvaal","Transvaal Est":"Eastern Transvaal","Universités australiennes":"Australian Universities","Universités sud-africaines":"South African Universities","XV d'invitation sud-africain":"South African Invitation XV","XV africain":"African XV","XV du Président":"President's XV","France Universitaire":"French Universities","Sélection France":"France Selection","Sélection de l'Intérieur":"Interior Selection","Sélection La Plata":"La Plata Selection","Sélection Seddon Shield":"Seddon Shield Selection","Selection Africaine Multiraciale":"Multiracial African Selection","Combiné":"Combined","Londres":"London","Édimbourg":"Edinburgh","Le Cap":"Cape Town","Bucarest":"Bucharest","Berlin Est":"East Berlin","Trévise":"Treviso"};
@@ -154,17 +176,49 @@ function texts(){
   var t=T[lang];document.documentElement.lang=lang;document.title=t.title;
   $('h1').textContent=t.h1;$('sub').textContent=t.sub;$('q').placeholder=t.q;$('q').setAttribute('aria-label',t.q);$('pr').textContent=t.print;
   $('ct').innerHTML='<a class="b" href="'+esc(mailto(t.subj,t.hi))+'">'+esc(t.write)+'</a><a class="m" href="'+esc(mailto(t.subj,t.hi))+'">'+esc(MAIL)+'</a>';
-  $('scope').options[0].textContent=t.tous;$('scope').options[1].textContent=t.france;$('scope').options[2].textContent=t.club;
-  $('scope').setAttribute('aria-label',t.comp);$('adv').setAttribute('aria-label',t.opp);$('dec').setAttribute('aria-label',t.dec);
+  $('scope').options[0].textContent=t.france;$('scope').options[1].textContent=t.club;$('scope').options[2].textContent=t.tous;
+  $('scope').setAttribute('aria-label',t.comp);$('tq').placeholder=t.tq;$('tq').setAttribute('aria-label',t.tq);$('tc').textContent=$('bc').textContent=t.clr;$('tk').textContent=t.ok;$('bm').textContent=t.send;$('dec').setAttribute('aria-label',t.dec);
   ['en','fr'].forEach(function(l){$('l-'+l).classList.toggle('on',l===lang);$('l-'+l).setAttribute('aria-pressed',l===lang);});
   $('t-w').lastChild.textContent=t.w;$('t-d').lastChild.textContent=t.d;$('t-a').lastChild.textContent=t.a;
 }
+var TEAMS={},OPTS=[],SEL={};
 function fillAdv(){
-  var t=T[lang],a=$('adv').value,d=$('dec').value,O={},D={};
-  all.filter(function(m){return inScope(m)&&inTab(m);}).forEach(function(m){opps(m).forEach(function(o){if(o&&!O[key(o)])O[key(o)]=tr(o);});D[dec(m)]=1;});
-  $('adv').innerHTML='<option value="">'+esc($('scope').value==='france'?t.opp:t.team)+'</option>'+Object.keys(O).sort(function(x,y){return O[x].localeCompare(O[y],lang);}).map(function(k){return'<option value="'+esc(k)+'">'+esc(O[k])+'</option>';}).join('');
+  var t=T[lang],d=$('dec').value,O={},N={},D={};
+  all.filter(function(m){return inScope(m)&&inTab(m);}).forEach(function(m){opps(m).forEach(function(o){if(!o)return;var k=key(o);if(!O[k])O[k]=tr(o);N[k]=(N[k]||0)+1;});D[dec(m)]=1;});
+  OPTS=Object.keys(O).sort(function(x,y){return O[x].localeCompare(O[y],lang);}).map(function(k){return{k:k,n:O[k],c:N[k]};});
+  if(all.length)Object.keys(TEAMS).forEach(function(k){if(!O[k])delete TEAMS[k];});
   $('dec').innerHTML='<option value="">'+esc(t.dec)+'</option>'+Object.keys(D).map(Number).sort(function(x,y){return x-y;}).map(function(k){return'<option value="'+k+'">'+esc(k?k+'–'+(k+9):t.nd)+'</option>';}).join('');
-  $('adv').value=O[a]?a:'';$('dec').value=D[d]?d:'';
+  $('dec').value=D[d]?d:'';
+  teamLabel();teamList();
+}
+function teamLabel(){
+  var t=T[lang],s=OPTS.filter(function(o){return TEAMS[o.k];});
+  $('adv').textContent=!s.length?($('scope').value==='france'?t.opp:t.team):s.length<3?s.map(function(o){return o.n;}).join(', '):t.nt(s.length);
+  $('adv').classList.toggle('on',s.length>0);
+}
+function teamList(){
+  var q=key($('tq').value);
+  $('tl').innerHTML=OPTS.filter(function(o){return !q||(' '+key(o.n)+' '+o.k).indexOf(' '+q)>=0;}).map(function(o){return'<label><input type="checkbox" value="'+esc(o.k)+'"'+(TEAMS[o.k]?' checked':'')+' onchange="teamPick(this)"><span>'+esc(o.n)+'</span><i>'+o.c+'</i></label>';}).join('');
+}
+function teamPick(c){if(c.checked)TEAMS[c.value]=1;else delete TEAMS[c.value];teamLabel();render();}
+function msOpen(){if(!$('pop').hidden)return msClose(true);$('pop').hidden=false;$('adv').setAttribute('aria-expanded','true');$('tq').value='';teamList();if(matchMedia('(hover:hover)').matches)$('tq').focus();}
+function msClose(f){if($('pop').hidden)return;$('pop').hidden=true;$('adv').setAttribute('aria-expanded','false');if(f)$('adv').focus();}
+document.addEventListener('click',function(e){if(!$('ms').contains(e.target))msClose();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')msClose(true);});
+// Sélection de programmes : conservée quand on change de filtre ou d'onglet, envoyée en un seul mail
+function pick(c){var id=c.value;if(c.checked)SEL[id]=1;else delete SEL[id];c.closest('tr').classList.toggle('sel',c.checked);bar();}
+function bar(){
+  var t=T[lang],L=all.filter(function(m){return SEL[m.id]&&m.statut!=='possede';}).sort(function(x,y){return dk(x)<dk(y)?-1:1;});
+  var ln=function(m){var l=tr(m.lieu);return'- '+dt(m)+' – '+tr(m.match)+(l?' ('+l+')':'')+'\n';};
+  var W=L.filter(function(m){return m.statut==='recherche';}),D=L.filter(function(m){return m.statut==='double';});
+  $('bar').hidden=!L.length;document.body.classList.toggle('hasbar',L.length>0);
+  if(!L.length)return;
+  // Certaines messageries coupent les liens mail trop longs : au-delà, lignes sans lieu puis liste tronquée et signalée
+  var mk=function(f,n){var i=0,p=function(A,h){A=A.filter(function(){return i++<n;});return A.length?h+A.map(f).join('')+'\n':'';};return mailto(t.ss,t.hi+p(W,t.sbw)+p(D,t.sbd)+(n<L.length?t.more+'\n':''));};
+  var sh=function(m){return'- '+dt(m)+' '+tr(m.match)+'\n';},u=mk(ln,L.length);
+  if(u.length>7000)u=mk(sh,L.length);
+  for(var n=L.length;u.length>7000&&n>1;){n=Math.floor(n*.9);u=mk(sh,n);}
+  $('bn').textContent=t.bar(W.length,D.length);$('bm').href=u;
 }
 function render(){
   var t=T[lang];
@@ -176,29 +230,38 @@ function render(){
   var qv=$('q').value.trim();
   $('miss').innerHTML='<p><b>'+esc(t.mt)+'</b>'+esc(t.mp)+'</p><a href="'+esc(mailto(t.sm+qv,t.hi+t.bm+qv+'\n\n'))+'">'+esc(t.ms)+'</a>';
   $('maj').textContent=t.maj+new Date().toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'long',year:'numeric'})+'.';
-  var toks=key($('q').value).split(' ').filter(Boolean),a=$('adv').value,d=$('dec').value;
-  var rows=all.filter(function(m){
-    if(!inScope(m)||!inTab(m)||(d!==''&&dec(m)!==+d))return false;
-    if(a&&!opps(m).some(function(o){return key(o)===a;}))return false;
+  var toks=key($('q').value).split(' ').filter(Boolean),any=Object.keys(TEAMS).length,d=$('dec').value;
+  var hit=function(m){
     if(!toks.length)return true;
     var h=' '+key([m.match,m.lieu,m.date,m.year,dt(m),m.type_match,tr(m.match),tr(m.lieu),comp(m)].join(' '));
     return toks.every(function(k){return h.indexOf(' '+k)>=0;});
+  };
+  var rows=all.filter(function(m){
+    if(!inScope(m)||!inTab(m)||(d!==''&&dec(m)!==+d))return false;
+    if(any&&!opps(m).some(function(o){return TEAMS[key(o)];}))return false;
+    return hit(m);
   }).sort(function(x,y){var p=dk(x),q=dk(y);return p<q?-1:p>q?1:x.id-y.id;});
   $('cnt').textContent=t.n(rows.length,tab);$('po').textContent=$('scope').selectedOptions[0].textContent+' –';
-  if(!rows.length){$('list').innerHTML='<div class="empty">'+esc(t.none)+'</div>';return;}
+  bar();
+  if(!rows.length){
+    // Ne pas dire « absent de ma liste » si ce sont seulement les filtres qui cachent le match
+    var hors=toks.length?all.filter(hit).length:0;
+    $('list').innerHTML='<div class="empty">'+(hors?esc(t.hors(hors))+'<br><button type="button" class="ra" onclick="resetF()">'+esc(t.voir)+'</button>':esc(toks.length?t.none:t.vide))+'</div>';return;
+  }
   var dbl=tab==='d',tous=tab==='a',nc=dbl||tous?6:5,last=null;
   var h='<table><thead><tr>'+(dbl?'<th class="i"></th>':'')+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
   rows.forEach(function(m){
-    var g=dec(m),ma=tr(m.match),li=tr(m.lieu),co=comp(m),bdg='<span class="st '+esc(m.statut)+'">'+esc(t.S[m.statut])+'</span>',dd=m.statut==='double',ref=dt(m)+' – '+ma+(li?' ('+li+')':'');
+    var g=dec(m),ma=tr(m.match),li=tr(m.lieu),co=comp(m),on=!!SEL[m.id],bdg='<span class="st '+esc(m.statut)+'">'+esc(t.S[m.statut])+'</span>',dd=m.statut==='double';
     if(g!==last){last=g;h+='<tr class="dec"><td colspan="'+nc+'">'+(g?g+'–'+(g+9):t.nd)+'</td></tr>';}
     var img=/^(https:|data:image\/)/.test(m.couverture||'')?m.couverture:'';
-    h+='<tr>'+(dbl?'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(img)+'" alt="" onerror="this.parentNode.remove()"></button>':'')+'</td>':'')
+    h+='<tr'+(on?' class="sel"':'')+'>'+(dbl?'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(img)+'" alt="" onerror="this.parentNode.remove()"></button>':'')+'</td>':'')
       +'<td class="d">'+esc(dt(m))+'</td><td class="m">'+esc(ma)+'<small>'+esc([co,li].filter(Boolean).join(' · '))+'</small>'+(tous?'<span class="sm">'+bdg+'</span>':'')+'</td>'
       +'<td class="g">'+esc(co)+'</td><td class="g">'+esc(li)+'</td>'+(tous?'<td class="s">'+bdg+'</td>':'')
-      +'<td class="x">'+(m.statut==='possede'?'':'<a href="'+esc(mailto((dd?t.sd:t.sw)+dt(m)+' '+ma,t.hi+(dd?t.bd:t.bw)+ref+'\n\n'))+'">'+esc(dd?t.want:t.have)+'</a>')+'</td></tr>';
+      +'<td class="x">'+(m.statut==='possede'?'':'<label class="pk"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+' onchange="pick(this)">'+esc(dd?t.want:t.have)+'</label>')+'</td></tr>';
   });
   $('list').innerHTML=h+'</tbody></table>';
 }
+function resetF(){tab='a';TEAMS={};$('scope').value='';$('dec').value='';fillAdv();render();}
 function zoom(b){$('zimg').src=b.firstChild.src;$('zoom').showModal();}
 async function load(){
   try{
