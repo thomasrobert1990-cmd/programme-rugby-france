@@ -257,13 +257,13 @@ function render(){
     var hors=toks.length?all.filter(hit).length:0;
     $('list').innerHTML='<div class="empty">'+(hors?esc(t.hors(hors))+'<br><button type="button" class="ra" onclick="resetF()">'+esc(t.voir)+'</button>':esc(toks.length?t.none:t.vide))+'</div>';return;
   }
-  var dbl=tab==='d',tous=tab==='a'||tab==='p',vis=dbl||tous,nc=5+(tous?1:0)+(vis?1:0),last=null;
-  var h='<table><thead><tr>'+(vis?'<th class="i"></th>':'')+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
+  var dbl=tab==='d',tous=tab==='a'||tab==='p',nc=tous?7:6,last=null;
+  var h='<table><thead><tr>'+'<th class="i"></th>'+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
   rows.forEach(function(m){
     var g=dec(m),ma=tr(m.match),li=tr(m.lieu),co=comp(m),on=!!SEL[m.id],bdg='<span class="st '+esc(m.statut)+'">'+esc(t.S[m.statut])+'</span>',dd=m.statut==='double';
     if(g!==last){last=g;h+='<tr class="dec"><td colspan="'+nc+'">'+(g?g+'–'+(g+9):t.nd)+'</td></tr>';}
     var img=/^(https:|data:image\/)/.test(m.couverture||'')?m.couverture:'';
-    h+='<tr'+(on?' class="sel"':'')+'>'+(vis?'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(vig(img))+'" data-o="'+esc(img)+'" alt="" onerror="noVig(this)"></button>':'')+'</td>':'')
+    h+='<tr'+(on?' class="sel"':'')+'>'+'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(vig(img))+'" data-o="'+esc(img)+'" alt="" onerror="noVig(this)"></button>':'')+'</td>'
       +'<td class="d">'+esc(dt(m))+'</td><td class="m">'+esc(ma)+'<small>'+esc([co,li].filter(Boolean).join(' · '))+'</small>'+(tous?'<span class="sm">'+bdg+'</span>':'')+'</td>'
       +'<td class="g">'+esc(co)+'</td><td class="g">'+esc(li)+'</td>'+(tous?'<td class="s">'+bdg+'</td>':'')
       +'<td class="x">'+(m.statut==='possede'?'':'<label class="pk"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+' onchange="pick(this)">'+esc(dd?t.want:t.have)+'</label>')+'</td></tr>';
