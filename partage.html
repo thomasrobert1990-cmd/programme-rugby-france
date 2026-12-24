@@ -84,17 +84,20 @@ dialog{margin:auto;border:0;background:none;max-width:94vw;max-height:94vh}
 dialog::backdrop{background:rgba(15,27,51,.85)}
 dialog img{max-width:92vw;max-height:90vh;display:block}
 .po{display:none}
+@media(max-width:960px){
+  th.g,td.g,th.s,td.s{display:none}.sm{display:block;margin-top:4px}td.m small{display:block}
+}
 @media(max-width:760px){
   h1{font-size:28px}
   .fl{grid-template-columns:1fr 1fr}.fl .s{grid-column:1/-1;grid-row:1}
   .fl .c{grid-column:1/-1}
-  th.g,td.g,th.s,td.s{display:none}.sm{display:block;margin-top:4px}td.m small{display:block}
   td,th{padding:10px 8px}
   .in{padding-left:14px;padding-right:14px}
   .tabs{gap:6px;display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px;font-size:13px;line-height:1.25}.tab b{font-size:26px}
   th.i,td.i{width:54px;padding-right:0}td.d{white-space:normal}
-  td.x{white-space:normal;width:92px}.pk{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:13px;line-height:1.2}.pop{width:calc(100vw - 28px)}.bar span{flex-basis:100%}body.hasbar{padding-bottom:130px}
+  td.m,td.d{overflow-wrap:anywhere}.st{white-space:normal}td.d{min-width:52px}td.x{white-space:normal;width:76px;padding-left:2px;padding-right:4px}.pk{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:13px;line-height:1.2}.pop{width:calc(100vw - 28px)}.bar span{flex-basis:100%}body.hasbar{padding-bottom:130px}
 }
+@media(max-width:360px){.fl{grid-template-columns:1fr}td,th{padding:8px 5px}h1{font-size:24px}}
 @media print{
   @page{margin:12mm}
   body{background:#fff;font-size:10pt}
