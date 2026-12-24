@@ -69,6 +69,7 @@ td.m small{display:none;font-weight:400;color:var(--gris);font-size:13px}
 td.g{color:var(--gris);font-size:14px}
 td.x{text-align:right;white-space:nowrap}
 .cv{border:0;background:none;padding:0;cursor:zoom-in;display:block}
+.i{width:70px}
 .cv img{width:46px;height:62px;object-fit:cover;border:1px solid var(--bord2);display:block}
 .st{display:inline-block;border-radius:4px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}
 .st.recherche{background:#F8E4E3;color:#96191F}.st.possede{background:#ECEDF0;color:#454B59}.st.double{background:#E3E9F7;color:var(--bleu)}
@@ -91,6 +92,7 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
   td,th{padding:10px 8px}
   .in{padding-left:14px;padding-right:14px}
   .tabs{gap:6px}.tab{padding:10px;font-size:13px;line-height:1.25}.tab b{font-size:26px}
+  th.i,td.i{width:54px;padding-right:0}td.d{white-space:normal}
   td.x{white-space:normal;width:92px}.pk{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:13px;line-height:1.2}.pop{width:calc(100vw - 28px)}.bar span{flex-basis:100%}body.hasbar{padding-bottom:130px}
 }
 @media print{
@@ -248,13 +250,13 @@ function render(){
     var hors=toks.length?all.filter(hit).length:0;
     $('list').innerHTML='<div class="empty">'+(hors?esc(t.hors(hors))+'<br><button type="button" class="ra" onclick="resetF()">'+esc(t.voir)+'</button>':esc(toks.length?t.none:t.vide))+'</div>';return;
   }
-  var dbl=tab==='d',tous=tab==='a',nc=dbl||tous?6:5,last=null;
-  var h='<table><thead><tr>'+(dbl?'<th class="i"></th>':'')+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
+  var dbl=tab==='d',tous=tab==='a',vis=dbl||tous,nc=5+(tous?1:0)+(vis?1:0),last=null;
+  var h='<table><thead><tr>'+(vis?'<th class="i"></th>':'')+'<th>'+t.date+'</th><th>'+t.match+'</th>'+'<th class="g">'+t.comp+'</th><th class="g">'+t.lieu+'</th>'+(tous?'<th class="s">'+t.st+'</th>':'')+'<th class="x"></th></tr></thead><tbody>';
   rows.forEach(function(m){
     var g=dec(m),ma=tr(m.match),li=tr(m.lieu),co=comp(m),on=!!SEL[m.id],bdg='<span class="st '+esc(m.statut)+'">'+esc(t.S[m.statut])+'</span>',dd=m.statut==='double';
     if(g!==last){last=g;h+='<tr class="dec"><td colspan="'+nc+'">'+(g?g+'–'+(g+9):t.nd)+'</td></tr>';}
     var img=/^(https:|data:image\/)/.test(m.couverture||'')?m.couverture:'';
-    h+='<tr'+(on?' class="sel"':'')+'>'+(dbl?'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(img)+'" alt="" onerror="this.parentNode.remove()"></button>':'')+'</td>':'')
+    h+='<tr'+(on?' class="sel"':'')+'>'+(vis?'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(vig(img))+'" data-o="'+esc(img)+'" alt="" onerror="noVig(this)"></button>':'')+'</td>':'')
       +'<td class="d">'+esc(dt(m))+'</td><td class="m">'+esc(ma)+'<small>'+esc([co,li].filter(Boolean).join(' · '))+'</small>'+(tous?'<span class="sm">'+bdg+'</span>':'')+'</td>'
       +'<td class="g">'+esc(co)+'</td><td class="g">'+esc(li)+'</td>'+(tous?'<td class="s">'+bdg+'</td>':'')
       +'<td class="x">'+(m.statut==='possede'?'':'<label class="pk"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+' onchange="pick(this)">'+esc(dd?t.want:t.have)+'</label>')+'</td></tr>';
@@ -262,6 +264,9 @@ function render(){
   $('list').innerHTML=h+'</tbody></table>';
 }
 function resetF(){tab='a';TEAMS={};$('scope').value='';$('dec').value='';fillAdv();render();}
+// Vignette légère créée par la sauvegarde ; à défaut (scan tout récent), le scan d'origine
+function vig(u){var i=u.lastIndexOf('/programmes/');return i<0?u:u.slice(0,i)+'/programmes/vignettes/'+u.slice(i+12).split('?')[0].split('/').pop()+'.jpg';}
+function noVig(i){var o=i.dataset.o;if(o&&i.src!==o){i.dataset.o='';i.src=o;}else i.parentNode.remove();}
 function zoom(b){$('zimg').src=b.firstChild.src;$('zoom').showModal();}
 async function load(){
   try{
