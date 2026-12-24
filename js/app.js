@@ -6,7 +6,7 @@ var impFiles=[],impRes=[],impTabCur='all';
 /* ===== UTILITAIRES (perf) ===== */
 // Chargement à la demande des grosses librairies : la page s'ouvre sans attendre ~1 Mo de JS
 var _LIBS={
-  xlsx:{test:function(){return window.XLSX;},js:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']},
+  xlsx:{test:function(){return window.XLSX;},js:['js/vendor/xlsx-0.20.3.full.min.js'] /* fichier officiel cdn.sheetjs.com, hébergé ici ; ne pas revenir à 0.18.5 (faille) */},
   leaflet:{test:function(){return window.L&&window.L.map;},css:['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],js:['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js']}
 };
 var _libP={};
@@ -37,8 +37,15 @@ function pagHTML(cur,tot,fn){
 function menuGo(btn,fn){var d=btn.closest('details');if(d)d.open=false;fn();}
 document.addEventListener('click',function(e){document.querySelectorAll('details.menu[open]').forEach(function(d){if(!d.contains(e.target))d.open=false;});});
 // Carte de programme (vue cartes France + Club)
+// Vignettes (stockage : programmes/vignettes/<nom du scan>.jpg) : grilles, Mur et accueil.
+// Pas encore de vignette : le scan d'origine s'affiche à la place. La fiche et le zoom gardent toujours le scan complet.
+function vigUrl(u){var i=String(u||'').lastIndexOf('/programmes/');return i<0?u:u.slice(0,i)+'/programmes/vignettes/'+u.slice(i+12).split('?')[0].split('/').pop()+'.jpg';}
+function vigImg(u){return'<img src="'+esc(vigUrl(u))+'" data-o="'+esc(u)+'" loading="lazy" decoding="async" alt="" onerror="this.onerror=null;this.src=this.dataset.o">';}
+async function storeVig(dataUrl,path){
+  try{var b=await shrinkImage(dataUrl,720,0.72);if(b)await sb.storage.from('programmes').upload('vignettes/'+path+'.jpg',b,{contentType:'image/jpeg',upsert:true,cacheControl:'2592000'});}catch(e){}
+}
 function cardHTML(m,club){
-  var img=m.image_couverture?'<img src="'+esc(m.image_couverture)+'" loading="lazy" decoding="async" alt="">':'<span class="ni">'+(club?'&#127942;':'&#127945;')+'</span>';
+  var img=m.image_couverture?vigImg(m.image_couverture):'<span class="ni">'+(club?'&#127942;':'&#127945;')+'</span>';
   var bp=m.sans_programme?'<span class="bp s">Sans programme</span>':(m.programme?'<span class="bp y">Poss&#233;d&#233;</span>':'<span class="bp n">Manquant</span>');
   var tag=(club||m.categorie==='club')?'<span class="c-tag">'+(club?'Finale':'Club')+'</span>':'';
   var scan=m.image_couverture?'<span class="c-scan">Scan</span>':'';
@@ -72,6 +79,7 @@ async function storeImage(dataUrl,id,kind){
   var path='match_'+id+'_'+kind+'_'+Date.now()+'.jpg';
   var up=await sb.storage.from('programmes').upload(path,blob,{contentType:'image/jpeg',upsert:true});
   if(up.error)throw up.error;
+  if(kind==='couv')await storeVig(dataUrl,path);
   return sb.storage.from('programmes').getPublicUrl(path).data.publicUrl;
 }
 
@@ -1019,11 +1027,12 @@ async function impUpload(){
     var path='match_'+r.m.id+'_'+r.t+'_'+Date.now()+'.'+ext;
     try{
       // Scan allégé seulement s'il est très grand (> 2600 px) : même définition que les scans actuels, qualité JPEG 0,9 (aucune perte visible)
-      var body=r.f.file;
-      try{var du=await new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(e){ok(e.target.result);};fr.onerror=ko;fr.readAsDataURL(r.f.file);});
+      var body=r.f.file,du=null;
+      try{du=await new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(e){ok(e.target.result);};fr.onerror=ko;fr.readAsDataURL(r.f.file);});
         var sm=await shrinkImage(du,2600,0.9);if(sm&&sm.size<r.f.file.size*0.85){body=sm;path=path.replace(/\.[a-z0-9]+$/i,'.jpg');}}catch(e){}
       var up=await sb.storage.from('programmes').upload(path,body,{contentType:'image/jpeg',upsert:true});
       if(up.error)throw up.error;
+      if(r.t==='couv'&&du)await storeVig(du,path);
       var pu=sb.storage.from('programmes').getPublicUrl(path);
       var url=pu.data.publicUrl;
       var upd={};upd[field]=url; // un scan n'implique pas la possession : le statut n'est pas touché
@@ -1903,7 +1912,7 @@ function vdFile(f){
       var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});
       var rows=[];wb.SheetNames.forEach(function(n){rows=rows.concat(vdRowsFromSheet(n,wb.Sheets[n]));});
       vdShow(vdMatch(rows),f.name);
-    }catch(err){document.getElementById('vd-out').innerHTML='<div class="imp-box" style="color:var(--rouge2)">Fichier illisible : '+err.message+'</div>';}
+    }catch(err){document.getElementById('vd-out').innerHTML='<div class="imp-box" style="color:var(--rouge2)">Fichier illisible : '+esc0(err.message)+'</div>';}
   };
   rd.readAsArrayBuffer(f);
 }
@@ -2337,7 +2346,7 @@ function renderHome(){
     +'<div class="h-card"><h3>Presque compl&#232;tes</h3><div class="sub">D&#233;cennies o&#249; il ne manque que 1 &#224; 3 programmes</div><div class="lst">'
     +(near.length?near.slice(0,12).map(function(m){return row(m,'near');}).join(''):'<div class="h-empty">Aucune d&#233;cennie dans ce cas.</div>')+'</div></div>'
     +'</div></div>'
-    +(recent.length?'<div class="h-card"><h3>Derni&#232;res entr&#233;es</h3><div class="thumbs">'+recent.map(function(m){return'<button onclick="_openFrom('+m.id+',\'recent\')"><img src="'+esc(m.image_couverture)+'" loading="lazy" alt=""><span>'+esc(m.date)+'<br>'+esc(_adversaire(m)||m.match)+'</span></button>';}).join('')+'</div></div>':'');
+    +(recent.length?'<div class="h-card"><h3>Derni&#232;res entr&#233;es</h3><div class="thumbs">'+recent.map(function(m){return'<button onclick="_openFrom('+m.id+',\'recent\')">'+vigImg(m.image_couverture)+'<span>'+esc(m.date)+'<br>'+esc(_adversaire(m)||m.match)+'</span></button>';}).join('')+'</div></div>':'');
 }
 function _openFrom(id,list){openModal(id,(window._homeLists||{})[list]||null);}
 
@@ -2355,7 +2364,7 @@ function renderWall(){
   if(!list.length){el.innerHTML=bar+'<div class="no-res">Aucune couverture scann&#233;e pour l\'instant.<br>Utilise &#171; Outils &#8250; Import scans &#187; pour en ajouter.</div>';return;}
   el.innerHTML=bar+Object.keys(G).map(Number).sort(function(a,b){return a-b;}).map(function(d){
     return'<div class="w-dec">'+(d?d+'s':'Sans date')+' <small>'+G[d].length+' programme'+(G[d].length>1?'s':'')+'</small></div><div class="w-grid">'
-      +G[d].map(function(m){return'<button onclick="openModal('+m.id+',window._wallList)" title="'+esc(m.match)+'"><img src="'+esc(m.image_couverture)+'" loading="lazy" decoding="async" alt=""><span><b>'+esc(m.date)+'</b>'+esc(_wallScope==='club'?m.match:(_adversaire(m)||m.match))+'</span></button>';}).join('')+'</div>';
+      +G[d].map(function(m){return'<button onclick="openModal('+m.id+',window._wallList)" title="'+esc(m.match)+'">'+vigImg(m.image_couverture)+'<span><b>'+esc(m.date)+'</b>'+esc(_wallScope==='club'?m.match:(_adversaire(m)||m.match))+'</span></button>';}).join('')+'</div>';
   }).join('');
 }
 
