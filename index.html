@@ -21,7 +21,19 @@
 <!-- Leaflet (carte) et SheetJS (Excel) sont chargés à la demande : voir loadLib() -->
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="locked">
+<!-- ÉCRAN DE CONNEXION : seul élément visible tant que la connexion n'est pas vérifiée -->
+<div id="gate">
+  <form class="gate-box" onsubmit="authIn(event);return false">
+    <div class="gate-t">Ma collection <b>rugby</b></div>
+    <p>Acc&#232;s priv&#233;. Connecte-toi pour ouvrir la collection.</p>
+    <label for="au-mail">Email</label><input id="au-mail" type="email" autocomplete="username" required>
+    <label for="au-pw">Mot de passe</label><input id="au-pw" type="password" autocomplete="current-password" required>
+    <div id="au-msg" role="alert"></div>
+    <button class="btn" id="au-go" type="submit">Se connecter</button>
+    <a href="partage.html?lang=fr">Voir la liste publique des programmes recherch&#233;s</a>
+  </form>
+</div>
 
 <header>
   <div class="logo" onclick="switchTab(4);window.scrollTo(0,0)" style="cursor:pointer">Ma collection <b>rugby</b></div>
@@ -39,7 +51,7 @@
         <button onclick="menuGo(this,exportXLSX)">Export Excel</button>
         <button onclick="menuGo(this,exportPDF)">Export PDF</button>
         <hr>
-        <button onclick="menuGo(this,shareLink)" title="Copier le lien de la page publique (recherch&#233;s + doublons, sans cotes)">Partager la liste des recherch&#233;s</button>
+        <button onclick="menuGo(this,shareLink)" title="Copier le lien de la page publique (recherch&#233;s + doubles, sans prix)">Partager la page publique</button>
       </div>
     </details>
     <details class="hmenu menu">

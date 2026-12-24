@@ -75,55 +75,63 @@ async function storeImage(dataUrl,id,kind){
   return sb.storage.from('programmes').getPublicUrl(path).data.publicUrl;
 }
 
-/* CONNEXION — seules les personnes connectées peuvent modifier la base (lecture libre) */
+/* CONNEXION — appli privée : rien n'est lu ni modifié sans connexion (règles d'accès côté Supabase).
+   Compte unique, créé dans Supabase > Authentication > Users. La page publique est partage.html. */
 var _user=null;
-// Verrouillage désactivé pour l'instant (usage personnel sur le Mac) : passer à true pour exiger la connexion avant toute modification
-var AUTH_REQUIRED=false;
+var AUTH_REQUIRED=true,_open=false;
 function authBtn(){var b=document.getElementById('auth-btn');if(!b)return;b.style.display=AUTH_REQUIRED||_user?'':'none';b.innerHTML=_user?'&#128275;':'&#128274;';b.title=_user?'Connect\u00e9 : '+_user.email:'Se connecter pour modifier';b.style.color=_user?'var(--ok)':'';}
+function _hasStoredSession(){try{return !!localStorage.getItem('sb-qhpawhbumvrdtfxiwinz-auth-token');}catch(e){return false;}}
+function _clearLocal(){try{localStorage.removeItem('rugby_cache_v1');localStorage.removeItem('rugby_tournees_v1');}catch(e){}}
+function unlockApp(){if(_open)return;_open=true;document.body.classList.remove('locked');authBtn();loadAll();}
+function lockApp(){
+  _clearLocal();
+  if(_open){location.reload();return;}   // repart d'une page vide : plus aucune donnée en mémoire
+  document.body.classList.add('locked');document.getElementById('gate').classList.add('ready');
+  var m=document.getElementById('au-mail');if(m)m.focus();
+}
 async function authInit(){
-  try{var r=await sb.auth.getSession();_user=r.data&&r.data.session?r.data.session.user:null;}catch(e){}
-  authBtn();
-  sb.auth.onAuthStateChange(function(ev,ses){_user=ses?ses.user:null;authBtn();});
+  sb.auth.onAuthStateChange(function(ev,ses){
+    _user=ses?ses.user:null;authBtn();
+    if(ev==='SIGNED_OUT')setTimeout(lockApp,0);
+  });
+  // Hors connexion : on ouvre la dernière copie locale si l'appareil était déjà connecté
+  if(navigator.onLine===false&&_hasStoredSession()){unlockApp();return;}
+  var r=null;try{r=await sb.auth.getSession();}catch(e){}
+  _user=r&&r.data&&r.data.session?r.data.session.user:null;
+  if(_user||(r&&r.error&&r.error.name==='AuthRetryableFetchError'&&_hasStoredSession()))unlockApp();else lockApp();
 }
 async function needAuth(){
   if(!AUTH_REQUIRED||_user)return true;
   try{var r=await sb.auth.getSession();_user=r.data&&r.data.session?r.data.session.user:null;}catch(e){}
   if(_user){authBtn();return true;}
-  toast('&#128274; Connecte-toi pour modifier la collection');openAuth();return false;
+  openAuth();return false;
 }
 function closeAuth(){var o=document.getElementById('auth-ov');if(o)o.remove();}
 function openAuth(){
   closeAuth();
-  var body=_user
-    ?'<p style="margin:0 0 14px">Connect\u00e9 : <b>'+esc(_user.email)+'</b></p><button class="btn" onclick="authOut()">Se d\u00e9connecter</button>'
-    :'<p style="margin:0 0 12px;font-size:13px;color:var(--gris)">La consultation reste libre. Pour ajouter ou modifier des matchs, connecte-toi.</p>'
-     +'<input class="fi" id="au-mail" type="email" placeholder="Email" autocomplete="username" style="width:100%;margin-bottom:8px">'
-     +'<input class="fi" id="au-pw" type="password" placeholder="Mot de passe" autocomplete="current-password" style="width:100%;margin-bottom:12px">'
-     +'<div id="au-msg" style="font-size:13px;min-height:18px;margin-bottom:8px"></div>'
-     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="authIn()">Se connecter</button>'
-     +'<button class="btn-o" onclick="authUp()">Cr\u00e9er mon acc\u00e8s</button></div>';
-  document.body.insertAdjacentHTML('beforeend','<div id="auth-ov" onclick="if(event.target===this)closeAuth()" style="position:fixed;inset:0;background:rgba(15,27,51,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px">'
-    +'<div style="background:#fff;color:var(--blanc);border-radius:12px;padding:20px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.5)">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">&#128274; Connexion</b><button class="btn-o" onclick="closeAuth()">&#10005;</button></div>'
-    +body+'</div></div>');
+  if(!_user){toast('&#128274; Session expir&#233;e ou hors connexion : reconnecte-toi une fois en ligne');if(navigator.onLine!==false)setTimeout(lockApp,1200);return;}
+  document.body.insertAdjacentHTML('beforeend','<div id="auth-ov" onclick="if(event.target===this)closeAuth()"><div class="auth-box" role="dialog" aria-label="Compte">'
+    +'<div class="auth-hd"><b>Compte</b><button class="btn-o" onclick="closeAuth()" aria-label="Fermer">&#10005;</button></div>'
+    +'<p>Connect&#233; : <b>'+esc(_user.email)+'</b></p><button class="btn" onclick="authOut()">Se d&#233;connecter</button></div></div>');
 }
-function _auMsg(t,ok){var m=document.getElementById('au-msg');if(m){m.textContent=t;m.style.color=ok?'var(--ok)':'var(--ko)';}}
-async function authIn(){
-  var e=document.getElementById('au-mail').value.trim(),p=document.getElementById('au-pw').value;
-  if(!e||!p){_auMsg('Email et mot de passe obligatoires.');return;}
-  var r=await sb.auth.signInWithPassword({email:e,password:p});
-  if(r.error){_auMsg(/confirm/i.test(r.error.message)?'Confirme d\u2019abord ton email (lien re\u00e7u par mail).':'Connexion refus\u00e9e : '+r.error.message);return;}
-  _user=r.data.user;authBtn();closeAuth();toast('&#128275; Connect\u00e9');
+function _auMsg(t){var m=document.getElementById('au-msg');if(m)m.textContent=t;}
+async function authIn(ev){
+  if(ev)ev.preventDefault();
+  var e=document.getElementById('au-mail').value.trim(),pw=document.getElementById('au-pw'),p=pw.value,b=document.getElementById('au-go');
+  if(!e||!p){_auMsg('Email et mot de passe obligatoires.');return false;}
+  _auMsg('');b.disabled=true;
+  try{
+    var r=await sb.auth.signInWithPassword({email:e,password:p});
+    if(r.error){_auMsg(/invalid/i.test(r.error.message)?'Email ou mot de passe incorrect.':'Connexion impossible : '+r.error.message);return false;}
+    _user=r.data.user;pw.value='';unlockApp();
+  }finally{b.disabled=false;}
+  return false;
 }
-async function authUp(){
-  var e=document.getElementById('au-mail').value.trim(),p=document.getElementById('au-pw').value;
-  if(!e||p.length<8){_auMsg('Email et mot de passe (8 caract\u00e8res minimum) obligatoires.');return;}
-  var r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});
-  if(r.error){_auMsg('Cr\u00e9ation refus\u00e9e : '+r.error.message);return;}
-  if(r.data.session){_user=r.data.user;authBtn();closeAuth();toast('&#128275; Acc\u00e8s cr\u00e9\u00e9, tu es connect\u00e9');}
-  else _auMsg('Acc\u00e8s cr\u00e9\u00e9. Clique sur le lien re\u00e7u par email, puis reviens ici te connecter.',true);
+async function authOut(){
+  // 'local' : déconnecte cet appareil, même si le réseau ne répond pas
+  try{await sb.auth.signOut({scope:'local'});}catch(e){}
+  _user=null;closeAuth();lockApp();
 }
-async function authOut(){await sb.auth.signOut();_user=null;authBtn();closeAuth();toast('D\u00e9connect\u00e9');}
 setTimeout(authInit,0);
 
 /* TAB SWITCH */
@@ -164,8 +172,10 @@ async function loadAll(){
     rs.forEach(function(r){if(r.error)err=r.error;var d=r.data||[];rows=rows.concat(d);if(d.length<B)full=false;});
     if(err||!full)break;from+=N*B;
   }
+  // Un accès refusé peut renvoyer 0 ligne sans erreur : ne jamais remplacer la copie locale par du vide
+  if(!err&&!rows.length)err={message:'aucune donn\u00e9e re\u00e7ue (acc\u00e8s refus\u00e9 ou session expir\u00e9e)'};
   if(err){
-    if(cached&&cached.length){toast('&#9888; Hors ligne : derni&#232;re version enregistr&#233;e affich&#233;e');return;}
+    if(cached&&cached.length){toast('&#9888; Base injoignable : derni&#232;re version enregistr&#233;e affich&#233;e');return;}
     document.getElementById('grid').innerHTML='<div class="err-box">Erreur: '+esc(err.message)+'<br><button class="btn" style="margin-top:10px" onclick="loadAll()">&#8635; Réessayer</button></div>';
     return;
   }
@@ -2042,7 +2052,7 @@ function qcAfter(){try{buildTeams();updateStats();applyF();if(typeof applyClubF=
 /* ===== LIEN DE PARTAGE ===== */
 function shareLink(){
   var url=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'').replace(/\/?$/,'/')+'partage.html';
-  var done=function(){toast('&#128279; Lien copié : recherchés + doublons, sans cotes');};
+  var done=function(){toast('&#128279; Lien de la page publique copié (recherchés + doubles, sans prix)');};
   if(navigator.share&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({title:'Programmes recherchés & doublons',url:url}).catch(function(){});return;}
   if(navigator.clipboard){navigator.clipboard.writeText(url).then(done,function(){window.open(url,'_blank');});}
   else window.open(url,'_blank');
@@ -2366,4 +2376,4 @@ backupAll=withLib('xlsx',backupAll);
 initMap=withLib('leaflet',initMap);
 
 switchTab(4);
-loadAll();
+// Le chargement démarre dans unlockApp(), une fois la connexion vérifiée

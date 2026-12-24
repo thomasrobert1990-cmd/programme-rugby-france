@@ -450,3 +450,22 @@ textarea.fi{resize:vertical;min-height:64px}
 }
 
 .ht .tl{color:var(--gris);font-style:italic}.ht tr.hl td{color:var(--gris)}
+
+/* ===== CONNEXION ===== */
+#gate{display:none}
+body.locked>*:not(#gate){display:none!important}
+body.locked #gate{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:var(--encre)}
+.gate-box{visibility:hidden;background:#fff;border-top:5px solid var(--rouge);border-radius:12px;padding:26px 24px;width:100%;max-width:380px;display:flex;flex-direction:column}
+#gate.ready .gate-box{visibility:visible}
+.gate-t{font-family:var(--titre);font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.04em;color:var(--encre);line-height:1}
+.gate-t b{color:var(--vert)}
+.gate-box p{color:var(--gris);margin:8px 0 16px}
+.gate-box label{font-size:13px;font-weight:600;margin-bottom:4px}
+.gate-box input{border:1px solid var(--bord2);border-radius:6px;padding:10px 12px;font-size:16px;margin-bottom:12px;width:100%}
+.gate-box .btn{min-height:44px;justify-content:center}
+.gate-box a{font-size:13px;margin-top:16px;text-align:center}
+#au-msg{color:var(--ko);font-size:14px;min-height:22px}
+#auth-ov{position:fixed;inset:0;background:rgba(15,27,51,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.auth-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:360px}
+.auth-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
+.auth-box p{margin-bottom:14px}
