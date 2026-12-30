@@ -117,6 +117,7 @@
       <button class="pb" id="pb-oui" onclick="setProg('oui')">Poss&#233;d&#233;s <span class="nb" id="pn-oui"></span></button>
       <button class="pb" id="pb-non" onclick="setProg('non')">Manquants <span class="nb" id="pn-non"></span></button>
       <button class="pb" id="pb-dbl" onclick="setProg('dbl')">Doublons <span class="nb" id="pn-dbl"></span></button>
+      <button class="pb" id="pb-recep" onclick="setProg('recep')">En cours de r&#233;ception <span class="nb" id="pn-recep"></span></button>
       <button class="pb" id="pb-sans" onclick="setProg('sans')">Sans programme <span class="nb" id="pn-sans"></span></button>
       <button class="pb" id="pb-scan" onclick="setProg('scan')">Scann&#233;s <span class="nb" id="pn-scan"></span></button>
       <button class="pb" id="pb-fav" onclick="setProg('fav')">Favoris <span class="nb" id="pn-fav"></span></button>
@@ -173,6 +174,7 @@
       <button class="pb" id="cpb-oui" onclick="setClubProg('oui')">Poss&#233;d&#233;es <span class="nb" id="cpn-oui"></span></button>
       <button class="pb" id="cpb-non" onclick="setClubProg('non')">Manquantes <span class="nb" id="cpn-non"></span></button>
       <button class="pb" id="cpb-dbl" onclick="setClubProg('dbl')">Doublons <span class="nb" id="cpn-dbl"></span></button>
+      <button class="pb" id="cpb-recep" onclick="setClubProg('recep')">En cours de r&#233;ception <span class="nb" id="cpn-recep"></span></button>
       <button class="pb" id="cpb-sans" onclick="setClubProg('sans')">Sans programme <span class="nb" id="cpn-sans"></span></button>
       <button class="pb" id="cpb-scan" onclick="setClubProg('scan')">Scann&#233;es <span class="nb" id="cpn-scan"></span></button>
       <button class="pb" id="cpb-fav" onclick="setClubProg('fav')">Favoris <span class="nb" id="cpn-fav"></span></button>
@@ -252,7 +254,7 @@
         <div><span class="fl2">&#201;quipe domicile</span><input class="fi" type="text" id="i-dom"></div>
         <div><span class="fl2">&#201;quipe ext&#233;rieur</span><input class="fi" type="text" id="i-ext"></div>
         <div class="full"><span class="fl2">Lieu</span><input class="fi" type="text" id="i-lieu"></div>
-        <div><span class="fl2">Statut</span><select class="fi" id="i-prog"><option value="1">&#10003; Poss&#233;d&#233;</option><option value="0">&#10007; Manquant</option><option value="2">&#8709; Sans programme</option></select></div>
+        <div><span class="fl2">Statut</span><select class="fi" id="i-prog"><option value="1">&#10003; Poss&#233;d&#233;</option><option value="3">&#8987; En cours de r&#233;ception</option><option value="0">&#10007; Manquant</option><option value="2">&#8709; Sans programme</option></select></div>
         <div><span class="fl2">Quantit&#233;</span><input class="fi" type="number" id="i-qty" min="0" value="1"></div>
         <div><span class="fl2">&#201;tat</span><select class="fi" id="i-etat"><option value="">&#8212;</option><option>Excellent</option><option>Tr&#232;s bon</option><option>Bon</option><option>Moyen</option><option>Mauvais</option></select></div>
         <div><span class="fl2">Comp&#233;tition</span><input class="fi" id="i-type" list="complist" placeholder="Choisir ou taper..." autocomplete="off"><datalist id="complist"></datalist></div>

@@ -72,7 +72,7 @@ td.x{text-align:right;white-space:nowrap}
 .i{width:70px}
 .cv img{width:46px;height:62px;object-fit:cover;border:1px solid var(--bord2);display:block}
 .st{display:inline-block;border-radius:4px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}
-.st.recherche{background:#F8E4E3;color:#96191F}.st.possede{background:#ECEDF0;color:#454B59}.st.double{background:#E3E9F7;color:var(--bleu)}
+.st.recherche{background:#F8E4E3;color:#96191F}.st.possede{background:#ECEDF0;color:#454B59}.st.reception{background:#FFF1D6;color:#7A4B00}.st.double{background:#E3E9F7;color:var(--bleu)}
 .miss{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:#fff;border:1px solid var(--bord);padding:16px;margin-top:16px}
 .miss p{max-width:60ch}.miss b{display:block}
 .miss a{background:var(--bleu);color:#fff;font-weight:600;text-decoration:none;border-radius:6px;padding:10px 16px}
@@ -132,20 +132,20 @@ dialog img{max-width:92vw;max-height:90vh;display:block}
 <div class="bar" id="bar" hidden role="region"><div class="in"><span id="bn" role="status"></span><button type="button" id="bc" onclick="SEL={};render()"></button><a id="bm" href="#"></a></div></div>
 <dialog id="zoom" onclick="this.close()"><img id="zimg" alt=""></dialog>
 <script>
-// Page publique : ne lit que la vue « liste_publique » (tous les matchs, avec un statut : recherche, possede ou double).
+// Page publique : ne lit que la vue « liste_publique » (tous les matchs, avec un statut : recherche, reception, possede ou double).
 // Prix, cotes, notes, états et quantités n'y figurent pas et ne sont pas lisibles sans connexion.
 var SB='https://qhpawhbumvrdtfxiwinz.supabase.co',KEY='sb_publishable_dM9TW2UePXyeNqCszB7rZg_ZxlqMJaT';
 var CONTACT={nom:'Thomas',mail:['thomas.robert.1990','gmail.com']};
 var MAIL=CONTACT.mail.join('@');
 var T={
 en:{title:'French rugby programmes: wants list and duplicates',h1:'French rugby programmes',sub:'I collect match programmes of the French national team and French Championship finals. Here are the ones I am looking for and the duplicates I can part with.',
- write:'Email '+CONTACT.nom,w:'Wanted',d:'Duplicates available',p:'In my collection',a:'All statuses',tous:'France and clubs',st:'Status',S:{recherche:'Wanted',possede:'In my collection',double:'Duplicate available'},fin:'French Championship final',mt:'Your match is not here?',mp:'My list is not complete. If you have a programme that is not listed, it may well interest me.',ms:'Tell me about it',sm:'A programme not in your list: ',bm:'I have a programme that is not in your list:\n',france:'France matches',club:'French club finals',q:'Search team, venue, year',opp:'All opponents',team:'All teams',dec:'All years',
+ write:'Email '+CONTACT.nom,w:'Wanted',d:'Duplicates available',p:'In my collection or on the way',a:'All statuses',tous:'France and clubs',st:'Status',S:{recherche:'Wanted',reception:'On its way to me',possede:'In my collection',double:'Duplicate available'},fin:'French Championship final',mt:'Your match is not here?',mp:'My list is not complete. If you have a programme that is not listed, it may well interest me.',ms:'Tell me about it',sm:'A programme not in your list: ',bm:'I have a programme that is not in your list:\n',france:'France matches',club:'French club finals',q:'Search team, venue, year',opp:'All opponents',team:'All teams',dec:'All years',
  date:'Date',match:'Match',comp:'Competition',lieu:'Venue',have:'I have it',want:'I’m interested',tq:'Find a team',clr:'Clear',ok:'Show results',nt:function(n){return n+' teams';},send:'Email '+CONTACT.nom+' this selection',bar:function(h,w){return[h?h+' I have':'',w?w+' I’m interested in':''].filter(Boolean).join(', ');},ss:'Your French rugby programmes: my selection',more:'(and more: full list to follow)',sbw:'I have these programmes from your wants list:\n',sbd:'I am interested in these duplicates:\n',print:'Print / PDF',nd:'Undated',cover:'Enlarge cover',
  none:'No match found in my list.',vide:'No programme matches these filters.',voir:'Search the whole list',hors:function(n){return n+(n>1?' matches are':' match is')+' hidden by your filters.';},err:'The list cannot be loaded right now. Please try again later or email me.',maj:'This list is always up to date. Shown on ',
  n:function(n,t){return n+' programme'+(n===1?'':'s')+(t==='w'?' wanted':t==='d'?' available':'');},
  subj:'Rugby programmes',hi:'Hello '+CONTACT.nom+',\n\n'},
 fr:{title:'Programmes de rugby : recherches et doubles',h1:'Programmes de rugby',sub:'Je collectionne les programmes de match de l’équipe de France et des finales du Championnat de France. Voici ceux que je recherche et les doubles que je peux céder.',
- write:'Écrire à '+CONTACT.nom,w:'Recherchés',d:'Doubles disponibles',p:'Dans ma collection',a:'Tous les statuts',tous:'XV de France et clubs',st:'Statut',S:{recherche:'Recherché',possede:'Dans ma collection',double:'Double disponible'},fin:'Finale du Championnat de France',mt:'Votre match n’y est pas ?',mp:'Ma liste n’est pas complète. Si vous avez un programme qui n’y figure pas, il peut très bien m’intéresser.',ms:'Me le signaler',sm:'Un programme absent de votre liste : ',bm:'J’ai un programme qui n’est pas dans votre liste :\n',france:'Matchs du XV de France',club:'Finales du Championnat',q:'Équipe, lieu, année',opp:'Tous les adversaires',team:'Toutes les équipes',dec:'Toutes les années',
+ write:'Écrire à '+CONTACT.nom,w:'Recherchés',d:'Doubles disponibles',p:'Dans ma collection ou en cours de réception',a:'Tous les statuts',tous:'XV de France et clubs',st:'Statut',S:{recherche:'Recherché',reception:'En cours de réception',possede:'Dans ma collection',double:'Double disponible'},fin:'Finale du Championnat de France',mt:'Votre match n’y est pas ?',mp:'Ma liste n’est pas complète. Si vous avez un programme qui n’y figure pas, il peut très bien m’intéresser.',ms:'Me le signaler',sm:'Un programme absent de votre liste : ',bm:'J’ai un programme qui n’est pas dans votre liste :\n',france:'Matchs du XV de France',club:'Finales du Championnat',q:'Équipe, lieu, année',opp:'Tous les adversaires',team:'Toutes les équipes',dec:'Toutes les années',
  date:'Date',match:'Match',comp:'Compétition',lieu:'Lieu',have:'Je l’ai',want:'Il m’intéresse',tq:'Trouver une équipe',clr:'Effacer',ok:'Voir les résultats',nt:function(n){return n+' équipes';},send:'Envoyer la sélection à '+CONTACT.nom,bar:function(h,w){return[h?h+' que j’ai':'',w?w+' qui m’intéresse'+(w>1?'nt':''):''].filter(Boolean).join(', ');},ss:'Vos programmes de rugby : ma sélection',more:'(liste incomplète : la suite à venir)',sbw:'J’ai ces programmes de votre liste :\n',sbd:'Je suis intéressé par ces doubles :\n',print:'Imprimer / PDF',nd:'Sans date',cover:'Agrandir la couverture',
  none:'Aucun match trouvé dans ma liste.',vide:'Aucun programme pour ces filtres.',voir:'Chercher dans toute la liste',hors:function(n){return n+(n>1?' matchs sont masqués':' match est masqué')+' par vos filtres.';},err:'Impossible de charger la liste pour le moment. Réessayez plus tard ou écrivez-moi.',maj:'Liste toujours à jour. Affichée le ',
  n:function(n,t){var s=n>1?'s':'';return n+' programme'+s+(t==='w'?' recherché'+s:t==='d'?' disponible'+s:'');},
@@ -170,7 +170,7 @@ function dec(m){var y=+(String(m.date||'').split('/')[2]||m.year);return y?Math.
 function isFr(t){return nm(t).indexOf('france')===0;}
 function opps(m){return m.categorie==='club'?[m.domicile,m.exterieur]:(isFr(m.domicile)?[m.exterieur]:[m.domicile]);}
 function mailto(s,b){return'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b);}
-// w = recherchés, p = dans ma collection (doubles compris), d = doubles, a = tous
+// w = recherchés, p = dans ma collection (doubles et programmes en cours de réception compris), d = doubles, a = tous
 function isIn(m,k){return k==='a'||(k==='p'?m.statut!=='recherche':m.statut===(k==='w'?'recherche':'double'));}
 function inTab(m){return isIn(m,tab);}
 function comp(m){return m.categorie==='club'?T[lang].fin:tr(m.type_match);}
@@ -216,7 +216,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')msClose(true
 // Sélection de programmes : conservée quand on change de filtre ou d'onglet, envoyée en un seul mail
 function pick(c){var id=c.value;if(c.checked)SEL[id]=1;else delete SEL[id];c.closest('tr').classList.toggle('sel',c.checked);bar();}
 function bar(){
-  var t=T[lang],L=all.filter(function(m){return SEL[m.id]&&m.statut!=='possede';}).sort(function(x,y){return dk(x)<dk(y)?-1:1;});
+  var t=T[lang],L=all.filter(function(m){return SEL[m.id]&&m.statut!=='possede'&&m.statut!=='reception';}).sort(function(x,y){return dk(x)<dk(y)?-1:1;});
   var ln=function(m){var l=tr(m.lieu);return'- '+dt(m)+' – '+tr(m.match)+(l?' ('+l+')':'')+'\n';};
   var W=L.filter(function(m){return m.statut==='recherche';}),D=L.filter(function(m){return m.statut==='double';});
   $('bar').hidden=!L.length;document.body.classList.toggle('hasbar',L.length>0);
@@ -266,7 +266,7 @@ function render(){
     h+='<tr'+(on?' class="sel"':'')+'>'+'<td class="i">'+(img?'<button class="cv" aria-label="'+esc(t.cover)+'" onclick="zoom(this)"><img loading="lazy" src="'+esc(vig(img))+'" data-o="'+esc(img)+'" alt="" onerror="noVig(this)"></button>':'')+'</td>'
       +'<td class="d">'+esc(dt(m))+'</td><td class="m">'+esc(ma)+'<small>'+esc([co,li].filter(Boolean).join(' · '))+'</small>'+(tous?'<span class="sm">'+bdg+'</span>':'')+'</td>'
       +'<td class="g">'+esc(co)+'</td><td class="g">'+esc(li)+'</td>'+(tous?'<td class="s">'+bdg+'</td>':'')
-      +'<td class="x">'+(m.statut==='possede'?'':'<label class="pk"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+' onchange="pick(this)">'+esc(dd?t.want:t.have)+'</label>')+'</td></tr>';
+      +'<td class="x">'+(m.statut==='possede'||m.statut==='reception'?'':'<label class="pk"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+' onchange="pick(this)">'+esc(dd?t.want:t.have)+'</label>')+'</td></tr>';
   });
   $('list').innerHTML=h+'</tbody></table>';
 }

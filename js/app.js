@@ -46,7 +46,7 @@ async function storeVig(dataUrl,path){
 }
 function cardHTML(m,club){
   var img=m.image_couverture?vigImg(m.image_couverture):'<span class="ni">'+(club?'&#127942;':'&#127945;')+'</span>';
-  var bp=m.sans_programme?'<span class="bp s">Sans programme</span>':(m.programme?'<span class="bp y">Poss&#233;d&#233;</span>':'<span class="bp n">Manquant</span>');
+  var bp=m.sans_programme?'<span class="bp s">Sans programme</span>':(m.programme?'<span class="bp y">Poss&#233;d&#233;</span>':_recu(m)?'<span class="bp r">En cours de r&#233;ception</span>':'<span class="bp n">Manquant</span>');
   var tag=(club||m.categorie==='club')?'<span class="c-tag">'+(club?'Finale':'Club')+'</span>':'';
   var scan=m.image_couverture?'<span class="c-scan">Scan</span>':'';
   var fav='<button class="c-fav'+(m.favori?' on':'')+'" onclick="event.stopPropagation();toggleFav('+m.id+')" title="Favori" aria-label="Favori">&#9733;</button>';
@@ -283,7 +283,7 @@ function updateStats(){
   var p=france.filter(function(m){return m.programme;}).length;
   // « Sans programme » compte comme manquant (l'info peut être fausse)
   var collectionnable=tot;
-  var manquants=collectionnable-p;
+  var manquants=france.filter(_miss).length;
   document.getElementById('ht').textContent=tot;
   document.getElementById('hp').textContent=p;
   document.getElementById('hpc').textContent=collectionnable?Math.round(p/collectionnable*100)+'%':'0%';
@@ -310,16 +310,20 @@ function _prixN(m){var v=parseFloat(String(m.cote||'').replace(',','.').replace(
 function _marcheN(m){var v=parseFloat(m.cote_marche);return isNaN(v)?0:v;}
 function _coteN(m){return _marcheN(m)||_prixN(m);}
 function _eur(v){return Math.round(v).toLocaleString('fr-FR')+'\u00a0\u20ac';}
+// En cours de réception : acheté, pas encore reçu. Ni possédé, ni à chercher.
+function _recu(m){return !!m.en_reception&&!m.programme;}
+function _miss(m){return !m.programme&&!m.en_reception;}
 function _stOk(m,v){
   if(v==='oui')return !!m.programme;
-  if(v==='non')return !m.programme;            // « sans programme » compte comme manquant
+  if(v==='recep')return _recu(m);
+  if(v==='non')return _miss(m);                // « sans programme » compte comme manquant
   if(v==='dbl')return !!m.programme&&m.quantite>1;
   if(v==='sans')return !!m.sans_programme;
   if(v==='scan')return !!(m.image_couverture&&String(m.image_couverture).trim());
   if(v==='fav')return !!m.favori;
   return true;
 }
-var _ST=['all','oui','non','dbl','sans','scan','fav'];
+var _ST=['all','oui','recep','non','dbl','sans','scan','fav'];
 function _stCounts(base,pre){_ST.forEach(function(v){var el=document.getElementById(pre+v);if(el)el.textContent=base.filter(function(m){return _stOk(m,v);}).length;});}
 var _etatRank={'Excellent':1,'Tr\u00e8s bon':2,'Bon':3,'Moyen':4,'Mauvais':5};
 function _sortBy(list,srt){
@@ -332,7 +336,7 @@ function _sortBy(list,srt){
     return(a.match||'').localeCompare(b.match||'','fr');
   });
 }
-var _stLbl={oui:'Poss\u00e9d\u00e9s',non:'Manquants',dbl:'Doublons',sans:'Sans programme',scan:'Scann\u00e9s',fav:'Favoris'};
+var _stLbl={oui:'Poss\u00e9d\u00e9s',recep:'En cours de r\u00e9ception',non:'Manquants',dbl:'Doublons',sans:'Sans programme',scan:'Scann\u00e9s',fav:'Favoris'};
 function _actBar(elId,chips,list,clearFn){
   var el=document.getElementById(elId);if(!el)return;
   if(!chips.length){el.classList.remove('on');el.innerHTML='';return;}
@@ -420,7 +424,7 @@ function render(){
 
 function renderList(page,g){
   var rows=page.map(function(m){
-    var badge=m.sans_programme?'<span style="color:#6B6F80">&#8709;</span>':(m.programme?'<span style="color:var(--ok)">&#10003;</span>':'<span style="color:var(--ko)">&#10007;</span>');
+    var badge=m.sans_programme?'<span style="color:#6B6F80">&#8709;</span>':(m.programme?'<span style="color:var(--ok)">&#10003;</span>':_recu(m)?'<span style="color:#2A52B8" title="En cours de r&#233;ception">&#8987;</span>':'<span style="color:var(--ko)">&#10007;</span>');
     var qty=m.quantite>1?' <span style="color:var(--or);font-size:11px">&#215;'+m.quantite+'</span>':'';
     var scan=m.image_couverture?'&#128247;':'';
     return '<tr onclick="openModal('+m.id+')" style="cursor:pointer;border-bottom:1px solid #ECE7DA">'
@@ -489,7 +493,7 @@ function clearForm(){
 function fillForm(m){
   document.getElementById('i-date').value=m.date||'';document.getElementById('i-score').value=m.score||'';
   document.getElementById('i-dom').value=m.domicile||'';document.getElementById('i-ext').value=m.exterieur||'';
-  document.getElementById('i-lieu').value=m.lieu||'';document.getElementById('i-prog').value=m.sans_programme?'2':(m.programme?'1':'0');
+  document.getElementById('i-lieu').value=m.lieu||'';document.getElementById('i-prog').value=_recu(m)?'3':m.sans_programme?'2':(m.programme?'1':'0');
   document.getElementById('i-etat').value=m.etat||'';document.getElementById('i-type').value=m.type_match||'';document.getElementById('i-cote').value=m.cote||'';
   document.getElementById('i-cm').value=m.cote_marche!=null?m.cote_marche:'';document.getElementById('i-cms').value=m.cote_source||'';
   document.getElementById('i-cmd').value=m.cote_date||'';document.getElementById('i-cmdet').value=m.cote_detail||'';
@@ -542,7 +546,7 @@ function readForm(){
   var g=function(id){return document.getElementById(id).value;};
   var date=g('i-date').trim(),dom=g('i-dom').trim(),ext=g('i-ext').trim(),p=date.split('/'),itv=g('i-tour');
   return {date:date,year:p.length===3?p[2]:'',match:ext?dom+' – '+ext:dom,domicile:dom,exterieur:ext,
-    lieu:g('i-lieu').trim(),programme:g('i-prog')==='1',sans_programme:g('i-prog')==='2',
+    lieu:g('i-lieu').trim(),programme:g('i-prog')==='1',sans_programme:g('i-prog')==='2',en_reception:g('i-prog')==='3',
     score:g('i-score').trim(),etat:g('i-etat'),type_match:g('i-type'),
     cote:g('i-cote').trim(),quantite:+g('i-qty')||0,
     cote_marche:(function(v){v=parseFloat(String(v).replace(',','.').replace(/[^0-9.]/g,''));return isNaN(v)?null:v;})(g('i-cm')),
@@ -603,7 +607,7 @@ function setStatsScope(scope){
 
 /* Bloc « Valeur » des stats : payé vs valeur marché (possédés) + coût des manquants */
 function _valeurBox(data){
-  var own=data.filter(function(m){return m.programme;}),miss=data.filter(function(m){return !m.programme&&_coteN(m)>0;});
+  var own=data.filter(function(m){return m.programme;}),miss=data.filter(function(m){return _miss(m)&&_coteN(m)>0;});
   var paid=own.reduce(function(a,m){return a+_prixN(m);},0),val=own.reduce(function(a,m){return a+_coteN(m);},0),gain=val-paid;
   var nM=own.filter(function(m){return _marcheN(m)&&/adjug/i.test(m.cote_source||'');}).length;
   var nE=own.filter(function(m){return _marcheN(m)&&!/adjug/i.test(m.cote_source||'');}).length,nN=own.length-nM-nE;
@@ -674,7 +678,7 @@ function renderStatsFor(scope){
   topOpp.sort(function(a,b){return b.t-a.t;});topOpp=topOpp.slice(0,10);
 
   var oldThreshold=isClub?1950:1960;
-  var oldMiss=data.filter(function(m){return !m.programme&&(parseInt(m.year)||0)<oldThreshold;});
+  var oldMiss=data.filter(function(m){return _miss(m)&&(parseInt(m.year)||0)<oldThreshold;});
   oldMiss.sort(function(a,b){return(parseInt(a.year)||0)-(parseInt(b.year)||0);});
 
   var h='';
@@ -751,13 +755,13 @@ function renderStatsFor(scope){
         var home=isClub?(m.domicile||'').trim()===n:m.domicile==='France';
         o.t++;if(m.programme)o.h++;
         if(home){o.dt++;if(m.programme)o.dh++;}else{o.et++;if(m.programme)o.eh++;}
-        if(!m.programme){var v=cv(m);if(v)o.val+=v;else o.nc++;}
+        if(_miss(m)){var v=cv(m);if(v)o.val+=v;else o.nc++;}
       });
     });
     var arr=Object.keys(g).map(function(k){var o=g[k];o.m=o.t-o.h;o.p=o.t?o.h/o.t:0;return o;});
     var st=window._oppSort||{k:'t',asc:false};
     arr.sort(function(a,b){var x=a[st.k],y=b[st.k];if(st.k==='name'){x=nm(x);y=nm(y);}return (x<y?-1:x>y?1:0)*(st.asc?1:-1)||b.t-a.t;});
-    var tot={m:0,val:0};pd.forEach(function(m){if(!m.programme){tot.m++;tot.val+=cv(m);}}); // compté par match (une finale de club concerne 2 clubs)
+    var tot={m:0,val:0};pd.forEach(function(m){if(_miss(m)){tot.m++;tot.val+=cv(m);}}); // compté par match (une finale de club concerne 2 clubs)
     var th=function(k,l,al){var on=st.k===k;return '<th onclick="setOppSort(\''+k+'\')" style="padding:7px 8px;text-align:'+(al||'right')+';font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;white-space:nowrap;color:'+(on?'var(--or)':'var(--gris)')+'">'+l+(on?(st.asc?' &#8593;':' &#8595;'):'')+'</th>';};
     var homeL=isClub?'1er nomm&#233;':'&#192; domicile',awayL=isClub?'2e nomm&#233;':'&#192; l\'ext&#233;rieur';
     h+='<div style="background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:18px 20px;margin-bottom:20px">';
@@ -1092,7 +1096,7 @@ function getExportData(filter, scope, y1, y2) {
     var yr=+m.year||0; if(yr<y1||yr>y2) return false;
     if(filter === 'doublons') return m.quantite > 1;
     if(filter === 'collection') return !!m.programme;
-    if(filter === 'manquants') return !m.programme;
+    if(filter === 'manquants') return _miss(m);
     return true;
   });
   return data.sort(function(a,b){return _dkey(a)<_dkey(b)?-1:_dkey(a)>_dkey(b)?1:0;});
@@ -1167,7 +1171,7 @@ function _exportXLSX(data,label,fname,withCote,filter,scope) {
     if(scope==='club'){r['Domicile']=m.domicile||'';r['Ext\u00e9rieur']=m.exterieur||'';}
     else r['Adversaire']=_adversaire(m);
     r['Match']=m.match||'';r['Lieu']=m.lieu||'';r['Score']=m.score||'';
-    if(filter==='doublons') r['Quantit\u00e9']=m.quantite||0; else r['Poss\u00e9d\u00e9']=m.programme?'Oui':(m.sans_programme?'Non (sans programme ?)':'Non');
+    if(filter==='doublons') r['Quantit\u00e9']=m.quantite||0; else r['Poss\u00e9d\u00e9']=m.programme?'Oui':_recu(m)?'En cours de r\u00e9ception':(m.sans_programme?'Non (sans programme ?)':'Non');
     if(withCote){r['Prix d\u2019achat (\u20ac)']=_prixN(m)||'';r['Cote march\u00e9 (\u20ac)']=_marcheN(m)||'';r['Source cote']=m.cote_source||'';}
     return r;
   });
@@ -1183,7 +1187,7 @@ function _exportXLSX(data,label,fname,withCote,filter,scope) {
 function _exportCSV(data,fname,withCote){
   var h=['Date','Adversaire','Match','Domicile','Exterieur','Lieu','Programme','Score','Etat'].concat(withCote?['Prix achat','Cote marche','Source cote']:[]).concat(['Quantite','Notes']);
   var rows=data.map(function(m){
-    var v=[m.date,_adversaire(m),m.match,m.domicile,m.exterieur,m.lieu,m.programme?'Oui':(m.sans_programme?'Non (sans programme ?)':'Non'),m.score,m.etat].concat(withCote?[_prixN(m)||'',_marcheN(m)||'',m.cote_source]:[]).concat([m.quantite,m.notes]);
+    var v=[m.date,_adversaire(m),m.match,m.domicile,m.exterieur,m.lieu,m.programme?'Oui':_recu(m)?'En cours de r\u00e9ception':(m.sans_programme?'Non (sans programme ?)':'Non'),m.score,m.etat].concat(withCote?[_prixN(m)||'',_marcheN(m)||'',m.cote_source]:[]).concat([m.quantite,m.notes]);
     return v.map(function(x){return'"'+String(x||'').replace(/"/g,'""')+'"';}).join(',');
   });
   var blob=new Blob(['﻿'+h.join(',')+String.fromCharCode(10)+rows.join(String.fromCharCode(10))],{type:'text/csv;charset=utf-8;'});
@@ -1212,7 +1216,7 @@ function _exportPDF(data,label,withCote) {
   html += '<div class="meta">Généré le ' + new Date().toLocaleDateString('fr-FR') + ' &bull; ' + data.length + ' programmes</div>';
   html += '<table><thead><tr><th>Date</th><th>Match</th><th>Lieu</th><th>Score</th><th>Collection</th><th>Qté</th>' + (withCote?'<th>Valeur</th>':'') + '<th>État</th></tr></thead><tbody>';
   data.forEach(function(m) {
-    var badge = m.programme ? '<span class="badge-y">✓ Oui</span>' : '<span class="badge-n">✗ Non' + (m.sans_programme?' (sans prog. ?)':'') + '</span>';
+    var badge = m.programme ? '<span class="badge-y">✓ Oui</span>' : _recu(m) ? '<span class="badge-y">En cours de réception</span>' : '<span class="badge-n">✗ Non' + (m.sans_programme?' (sans prog. ?)':'') + '</span>';
     var qty = m.quantite > 1 ? '<span class="qty">×' + m.quantite + '</span>' : (m.quantite||0);
     html += '<tr><td>' + (m.date||'') + '</td><td><b>' + (m.match||'') + '</b></td>';
     html += '<td style="color:#666">' + (m.lieu||'').substring(0,40) + '</td><td><b>' + (m.score||'') + '</b></td>';
@@ -1592,7 +1596,7 @@ function renderClubList(){
   if(!clubFiltered.length){g.innerHTML='<div class="no-res">&#127942; Aucune finale</div>';document.getElementById('cpag').innerHTML='';return;}
   var start=(clubPage-1)*clubPerPage,page=clubFiltered.slice(start,start+clubPerPage);
   var rows=page.map(function(m){
-    var badge=m.sans_programme?'<span style="color:#6B6F80">&#8709;</span>':(m.programme?'<span style="color:var(--ok)">&#10003;</span>':'<span style="color:var(--ko)">&#10007;</span>');
+    var badge=m.sans_programme?'<span style="color:#6B6F80">&#8709;</span>':(m.programme?'<span style="color:var(--ok)">&#10003;</span>':_recu(m)?'<span style="color:#2A52B8" title="En cours de r&#233;ception">&#8987;</span>':'<span style="color:var(--ko)">&#10007;</span>');
     var fav=m.favori?'<span style="color:#9A6B00">&#9733;</span>':'';
     var scan=m.image_couverture?'&#128247;':'';
     return '<tr onclick="openModal('+m.id+')" style="cursor:pointer;border-bottom:1px solid #ECE7DA">'
@@ -1924,7 +1928,7 @@ function vdText(){
 }
 var _vdLast=null;
 function vdShow(r,src){
-  var miss=r.res.filter(function(x){return !x.m.programme;}),own=r.res.filter(function(x){return x.m.programme;});
+  var miss=r.res.filter(function(x){return _miss(x.m);}),own=r.res.filter(function(x){return !_miss(x.m);});
   var lv={sur:0,probable:1,verif:2};
   miss.sort(function(a,b){return lv[a.level]-lv[b.level]||(_dkey(a.m)<_dkey(b.m)?-1:1);});
   _vdLast={miss:miss,own:own,src:src};
@@ -1934,7 +1938,7 @@ function vdShow(r,src){
    +'<div class="imp-sg"><div class="imp-sc"><div class="imp-sv" style="color:var(--or)">'+miss.length+'</div><div class="imp-sl">Manquants trouv&#233;s</div></div>'
    +'<div class="imp-sc"><div class="imp-sv" style="color:var(--ok)">'+nb('sur')+'</div><div class="imp-sl">S&#251;rs</div></div>'
    +'<div class="imp-sc"><div class="imp-sv" style="color:#e8c84c">'+(nb('probable')+nb('verif'))+'</div><div class="imp-sl">Probables / &#224; v&#233;rifier</div></div>'
-   +'<div class="imp-sc"><div class="imp-sv">'+own.length+'</div><div class="imp-sl">D&#233;j&#224; poss&#233;d&#233;s</div></div></div>'
+   +'<div class="imp-sc"><div class="imp-sv">'+own.length+'</div><div class="imp-sl">D&#233;j&#224; poss&#233;d&#233;s ou en cours de r&#233;ception</div></div></div>'
    +'<div style="font-size:12px;color:var(--gris);margin-bottom:10px">'+r.total+' lignes avec une date ou une ann&#233;e lues, '+r.unrec+' sans correspondance dans ta base. Clique une ligne pour ouvrir la fiche.</div>'
    +(miss.length?'<button class="btn-o" style="margin-bottom:10px" onclick="vdExport()">&#11015; Excel de ces manquants</button>':'')
    +'<div class="imp-tbl" style="max-height:none"><table><thead><tr><th>Confiance</th><th>Date</th><th>Match (ma base)</th><th>Ligne du vendeur</th><th>Prix vendeur</th><th>Ma cote</th></tr></thead><tbody>';
@@ -1993,8 +1997,8 @@ function qcRun(){
     allData.map(function(m){var ch={},txt=[];['lieu','match','domicile','exterieur'].forEach(function(f){var v=m[f]||'',n=v;QC_TYPOS.forEach(function(t){n=n.split(t[0]).join(t[1]);});if(n!==v){ch[f]=n;if(f==='lieu'||!txt.length)txt.push('« '+v+' » → « '+n+' »');}});return Object.keys(ch).length?{m:m,txt:txt.join(', '),ch:ch}:null;}).filter(Boolean),true);
   // 3. Incohérences statut / quantité
   add('incoh','Statut et quantité incohérents','Ex. : marqué manquant mais quantité 1. Ouvre la fiche pour trancher.',
-    allData.filter(function(m){var q=+m.quantite||0;return (!m.programme&&q>0)||(m.programme&&q===0)||(m.sans_programme&&m.programme);}).map(function(m){var q=+m.quantite||0;
-      return {m:m,txt:m.sans_programme&&m.programme?'Possédé ET « sans programme »':(!m.programme?'Manquant mais quantité '+q:'Possédé mais quantité 0')};}),false);
+    allData.filter(function(m){var q=+m.quantite||0;return (_miss(m)&&q>0)||(m.en_reception&&m.programme)||(m.programme&&q===0)||(m.sans_programme&&m.programme);}).map(function(m){var q=+m.quantite||0;
+      return {m:m,txt:m.en_reception&&m.programme?'Possédé ET « en cours de réception »':m.sans_programme&&m.programme?'Possédé ET « sans programme »':(!m.programme?'Manquant mais quantité '+q:'Possédé mais quantité 0')};}),false);
   // 4. Doublons de saisie
   var seen={};allData.forEach(function(m){var k=m.date+'|'+qcKey(m.domicile)+'|'+qcKey(m.exterieur);(seen[k]=seen[k]||[]).push(m);});
   add('dbl','Même match saisi deux fois','Même date et mêmes équipes : une des deux fiches est sans doute en trop.',
@@ -2145,6 +2149,7 @@ async function backupAll(){
 
 /* ===== FICHE VITRINE ===== */
 function _status(m){
+  if(_recu(m))return{c:'rc',t:'&#8987; En cours<br>de r&#233;ception',bp:'r'};
   if(m.sans_programme)return{c:'sp',t:'&#8709; Sans programme',bp:'s'};
   if(m.programme)return m.quantite>1?{c:'dbl',t:'&#10003; D&#233;j&#224; eu<br>&#215;'+m.quantite+' doublon',bp:'y'}:{c:'ok',t:'&#10003; D&#233;j&#224; eu',bp:'y'};
   return{c:'ko',t:'&#10007; Manquant',bp:'n'};
@@ -2154,7 +2159,7 @@ function showView(m){
   var hero=m.image_couverture
     ?'<img src="'+esc(m.image_couverture)+'" alt="Couverture du programme" onclick="openZoom(this.src,\'Couverture\')">'
     :'<div class="ph">'+(m.categorie==='club'?'&#127942;':'&#127945;')+'</div>';
-  var bpTxt=m.sans_programme?'&#8709; Sans programme':(m.programme?'&#10003; Dans ma collection':'&#10007; Manquant');
+  var bpTxt=_recu(m)?'&#8987; En cours de r&#233;ception':m.sans_programme?'&#8709; Sans programme':(m.programme?'&#10003; Dans ma collection':'&#10007; Manquant');
   var f=function(l,val){return val?'<div><span>'+l+'</span>'+esc(val)+'</div>':'';};
   v.innerHTML='<div class="mv-hero">'+hero+'<div class="mv-st"><span class="bp '+st.bp+'">'+bpTxt+'</span></div></div>'
     +'<div class="mv-tabs"><button id="mvt-1" class="on" onclick="mvTab(1)">Fiche</button><button id="mvt-2" onclick="mvTab(2,'+m.id+')">Historique des prix</button></div>'
@@ -2303,7 +2308,7 @@ function renderHome(){
   var el=document.getElementById('home-content');if(!el)return;
   if(!allData.length){el.innerHTML='<div class="no-res">Chargement&#8230;</div>';return;}
   var fr=allData.filter(function(m){return m.categorie!=='club';}),cl=allData.filter(function(m){return m.categorie==='club';});
-  var own=fr.filter(function(m){return m.programme;}),miss=fr.filter(function(m){return !m.programme;});
+  var own=fr.filter(function(m){return m.programme;}),miss=fr.filter(_miss),recep=fr.filter(_recu).length;
   var pctR=fr.length?own.length/fr.length*100:0,pct=pctR.toFixed(1).replace('.',',');
   var sans=fr.filter(function(m){return m.sans_programme;}).length;
   var dbl=fr.reduce(function(s,m){return s+(m.programme&&m.quantite>1?m.quantite-1:0);},0);
@@ -2312,7 +2317,7 @@ function renderHome(){
   var cotTot=cot.reduce(function(a,m){return a+_coteN(m);},0);
   var clOwn=cl.filter(function(m){return m.programme;}).length,clPct=cl.length?clOwn/cl.length*100:0;
   var bz=cl.filter(function(m){return /b[eé]ziers/i.test(m.match||'');}),bzOwn=bz.filter(function(m){return m.programme;}).length;
-  var D={};fr.forEach(function(m){var d=_decOf(m);if(!d)return;D[d]=D[d]||{t:0,o:0,miss:[]};D[d].t++;if(m.programme)D[d].o++;else D[d].miss.push(m);});
+  var D={};fr.forEach(function(m){var d=_decOf(m);if(!d)return;D[d]=D[d]||{t:0,o:0,miss:[]};D[d].t++;if(m.programme)D[d].o++;else if(_miss(m))D[d].miss.push(m);});
   var decs=Object.keys(D).map(Number).sort(function(a,b){return a-b;});
   var decHTML=decs.map(function(d){var x=D[d],p=x.t?Math.round(x.o/x.t*1000)/10:0;
     return'<button class="dec" onclick="_goDecade('+d+')" title="Voir les manquants des ann&#233;es '+d+'"><span class="y">'+d+'s</span><span class="b"><div class="'+(p===100?'full':'')+'" style="width:'+p+'%"></div></span><span class="n">'+x.o+' / '+x.t+'</span></button>';}).join('');
@@ -2328,7 +2333,7 @@ function renderHome(){
     +'<div class="h-hero"><div class="h-lbl">XV de France &#8212; progression</div>'
     +'<div class="h-big">'+own.length+' <small>/ '+fr.length+' programmes</small><em>'+pct+' %</em></div>'
     +'<div class="h-bar" role="img" aria-label="'+pct+' % de la collection France"><div style="width:'+pctR+'%"></div></div>'
-    +'<div class="h-sub">Encore <b>'+miss.length+'</b> programmes &#224; trouver'+(sans?', dont '+sans+' not&#233;s &#171; sans programme &#187;':'')+'.</div></div>'
+    +'<div class="h-sub">Encore <b>'+miss.length+'</b> programmes &#224; trouver'+(sans?', dont '+sans+' not&#233;s &#171; sans programme &#187;':'')+'.'+(recep?' <b>'+recep+'</b> en cours de r&#233;ception.':'')+'</div></div>'
     +(cl.length?'<button class="h-club" onclick="switchTab(3)"><div class="h-lbl">Finales de club</div><div class="h-big">'+clOwn+' <small>/ '+cl.length+'</small></div>'
       +'<div class="h-bar"><div style="width:'+clPct+'%"></div></div><div class="h-sub">B&#233;ziers : <b>'+bzOwn+'</b> finale'+(bzOwn>1?'s':'')+' poss&#233;d&#233;e'+(bzOwn>1?'s':'')+' sur '+bz.length+' jou&#233;es.</div></button>':'')
     +'</div>'
@@ -2376,7 +2381,7 @@ function huntSearch(){
   var q=_huntKey(document.getElementById('hunt-q').value),out=document.getElementById('hunt-res'),mode=window._huntMode||'all';
   var cnt=document.getElementById('hunt-cnt');if(cnt){var fr=allData.filter(function(m){return m.categorie!=='club';});cnt.textContent=fr.filter(function(m){return m.programme;}).length+' / '+fr.length;}
   var keep=function(m){
-    if(mode==='non')return !m.programme;
+    if(mode==='non')return _miss(m);
     if(mode==='cote')return _coteN(m)>0;
     if(mode==='bez')return /b[eé]ziers|asbh/i.test((m.match||'')+' '+(m.lieu||''));
     return true;
@@ -2395,10 +2400,10 @@ function huntSearch(){
   if(mode==='cote')res.sort(function(a,b){return _coteN(b)-_coteN(a);});else res.sort(_byDate);
   window._huntList=res;
   if(!res.length){out.innerHTML='<div class="hunt-help">Aucun match trouv&#233;'+(q?' pour &#171; '+esc(document.getElementById('hunt-q').value)+' &#187;':'')+'.</div>';return;}
-  var po=res.filter(function(m){return m.programme;}).length;
-  out.innerHTML='<div class="hunt-sum"><b>'+res.length+' match'+(res.length>1?'s':'')+'</b> &#183; '+po+' poss&#233;d&#233;'+(po>1?'s':'')+' &#183; '+(res.length-po)+' manquant'+(res.length-po>1?'s':'')+(res.length>60?' &#183; 60 premiers affich&#233;s':'')+'</div>'
+  var po=res.filter(function(m){return m.programme;}).length,rc=res.filter(_recu).length,mq=res.length-po-rc;
+  out.innerHTML='<div class="hunt-sum"><b>'+res.length+' match'+(res.length>1?'s':'')+'</b> &#183; '+po+' poss&#233;d&#233;'+(po>1?'s':'')+(rc?' &#183; '+rc+' en cours de r&#233;ception':'')+' &#183; '+mq+' manquant'+(mq>1?'s':'')+(res.length>60?' &#183; 60 premiers affich&#233;s':'')+'</div>'
     +res.slice(0,60).map(function(m){
-      var st=m.sans_programme?{c:'sp',t:'Sans programme'}:(m.programme?{c:'ok',t:'Je l&#8217;ai'+(m.quantite>1?' &#215;'+m.quantite:'')}:{c:'ko',t:'Manquant'+(_coteN(m)?' &#183; '+_coteN(m)+' &#8364;':'')});
+      var st=_recu(m)?{c:'rc',t:'En cours de r&#233;ception'}:m.sans_programme?{c:'sp',t:'Sans programme'}:(m.programme?{c:'ok',t:'Je l&#8217;ai'+(m.quantite>1?' &#215;'+m.quantite:'')}:{c:'ko',t:'Manquant'+(_coteN(m)?' &#183; '+_coteN(m)+' &#8364;':'')});
       return'<button class="hr" onclick="openModal('+m.id+',window._huntList)"><span class="st '+st.c+'">'+st.t+'</span><span class="tx"><b>'+esc(m.match)+'</b><span>'+esc(m.date)+(m.lieu?' &#183; '+esc(m.lieu):'')+(m.categorie==='club'?' &#183; Finale club':'')+'</span></span></button>';}).join('');
 }
 function huntChip(b){window._huntMode=b.dataset.h;document.querySelectorAll('.hunt-chips button').forEach(function(x){x.classList.toggle('on',x===b);});huntSearch();}
