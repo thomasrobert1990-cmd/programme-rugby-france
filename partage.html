@@ -283,6 +283,8 @@ async function load(){
       if(!r.ok)throw new Error('HTTP '+r.status);
       var b=await r.json();rows=rows.concat(b);if(b.length<1000)break;from+=1000;
     }
+    // La vue donne « possede » aux programmes en cours de réception, avec la colonne en_reception pour les distinguer
+    rows.forEach(function(m){if(m.en_reception)m.statut='reception';});
     all=rows;state='ok';
   }catch(e){state='err';}
   fillAdv();render();
